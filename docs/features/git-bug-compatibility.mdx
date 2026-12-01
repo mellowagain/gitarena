@@ -107,6 +107,6 @@ GitArena blocks direct pushes to `refs/bugs/*`. All writes must go through the w
 
 ## Postgres read cache
 
-GitArena maintains a `issue_cache` table that mirrors the current snapshot of each issue. This cache is updated on every write and powers the API's list, filter, sort, and search functionality. The git objects are the source of truth; the Postgres rows are derived from them.
+GitArena maintains an `issue_cache` table that mirrors the current snapshot of each issue. This cache is updated on every write and powers the API's list, filter, sort, and search functionality. The git objects are the source of truth; the Postgres rows are derived from them.
 
 The `issue_cache` table does not have a `created_at` column. Creation time is embedded in the UUID v7 primary key and derived from it at query time.
