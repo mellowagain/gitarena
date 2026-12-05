@@ -890,9 +890,9 @@ function KeysTab() {
                                         { type: "ecdsa-sha2-nistp384", status: "accepted" },
                                         { type: "ecdsa-sha2-nistp521", status: "accepted" },
                                         { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "discouraged" },
-                                        { type: "rsa-sha2-256", status: "accepted" },
-                                        { type: "rsa-sha2-512", status: "accepted" },
-                                        { type: "ssh-rsa", status: "accepted" },
+                                        { type: "ssh-rsa ≥ 3072 bits", status: "accepted" },
+                                        { type: "ssh-rsa 2048 bits", status: "discouraged" },
+                                        { type: "ssh-rsa < 2048 bits", status: "rejected" },
                                         { type: "ssh-dss", status: "unsupported" },
                                     ].map(({ type, status }) => (
                                         <tr key={type}>
@@ -901,6 +901,7 @@ function KeysTab() {
                                                 {status === "recommended" && <span className="text-blue-500 font-bold">recommended</span>}
                                                 {status === "accepted" && <span className="text-muted-foreground">accepted</span>}
                                                 {status === "discouraged" && <span className="text-warning">discouraged</span>}
+                                                {status === "rejected" && <span className="text-destructive">rejected</span>}
                                                 {status === "unsupported" && <span className="text-destructive">unsupported</span>}
                                             </td>
                                         </tr>
