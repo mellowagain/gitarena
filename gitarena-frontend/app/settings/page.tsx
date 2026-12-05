@@ -882,12 +882,14 @@ function KeysTab() {
                                 </thead>
                                 <tbody>
                                     {[
-                                        { type: "ssh-ed25519", status: "recommended" },
-                                        { type: "sk-ssh-ed25519@openssh.com", status: "recommended" },
-                                        { type: "ecdsa-sha2-nistp256", status: "accepted" },
+                                        { type: "ssh-mldsa44-ed25519", status: "recommended" },
+                                        { type: "ssh-mldsa87-p384", status: "recommended" },
+                                        { type: "ssh-ed25519", status: "discouraged" },
+                                        { type: "sk-ssh-ed25519@openssh.com", status: "discouraged" },
+                                        { type: "ecdsa-sha2-nistp256", status: "discouraged" },
                                         { type: "ecdsa-sha2-nistp384", status: "accepted" },
                                         { type: "ecdsa-sha2-nistp521", status: "accepted" },
-                                        { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "accepted" },
+                                        { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "discouraged" },
                                         { type: "rsa-sha2-256", status: "accepted" },
                                         { type: "rsa-sha2-512", status: "accepted" },
                                         { type: "ssh-rsa", status: "accepted" },
@@ -898,6 +900,7 @@ function KeysTab() {
                                             <td className="px-3 py-1 text-right whitespace-nowrap">
                                                 {status === "recommended" && <span className="text-blue-500 font-bold">recommended</span>}
                                                 {status === "accepted" && <span className="text-muted-foreground">accepted</span>}
+                                                {status === "discouraged" && <span className="text-warning">discouraged</span>}
                                                 {status === "unsupported" && <span className="text-destructive">unsupported</span>}
                                             </td>
                                         </tr>

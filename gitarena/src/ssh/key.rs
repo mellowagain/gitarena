@@ -94,6 +94,14 @@ pub enum KeyType {
     #[sqlx(rename = "rsa-sha2-512")]
     #[display("rsa-sha2-512")]
     RsaSha2_512,
+    #[sqlx(rename = "ssh-mldsa44-ed25519")]
+    #[serde(rename = "ssh-mldsa44-ed25519")]
+    #[display("ssh-mldsa44-ed25519")]
+    SshMldsa44Ed25519,
+    #[sqlx(rename = "ssh-mldsa87-p384")]
+    #[serde(rename = "ssh-mldsa87-p384")]
+    #[display("ssh-mldsa87-p384")]
+    SshMldsa87P384,
 }
 
 impl TryFrom<&str> for KeyType {
@@ -110,6 +118,8 @@ impl TryFrom<&str> for KeyType {
             "sk-ecdsa-sha2-nistp256@openssh.com" => KeyType::SkEcdsaSha2Nistp256,
             "rsa-sha2-256" => KeyType::RsaSha2_256,
             "rsa-sha2-512" => KeyType::RsaSha2_512,
+            "ssh-mldsa44-ed25519" => KeyType::SshMldsa44Ed25519,
+            "ssh-mldsa87-p384" => KeyType::SshMldsa87P384,
             _ => bail!("Unknown algorithm: {value}"),
         })
     }
@@ -132,6 +142,8 @@ impl TryFrom<&Algorithm> for KeyType {
             Algorithm::SkEcdsaSha2NistP256 => KeyType::SkEcdsaSha2Nistp256,
             Algorithm::Ed25519 => KeyType::SshEd25519,
             Algorithm::SkEd25519 => KeyType::SkSshEd25519,
+            Algorithm::MlDsa44Ed25519 => KeyType::SshMldsa44Ed25519,
+            Algorithm::MlDsa87P384 => KeyType::SshMldsa87P384,
             Algorithm::Other(name) => bail!("Unknown algorithm: {}", name.as_str()),
             name => unimplemented!("russh supports {name} but gitarena doesn't?!"),
         })
