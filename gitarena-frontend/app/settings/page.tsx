@@ -933,7 +933,7 @@ function KeysTab() {
                         rows={4}
                         value={newSSHKey}
                         onChange={(e) => setNewSSHKey(e.target.value)}
-                        placeholder="Paste your public key here — begins with ssh-rsa, ssh-ed25519, etc."
+                        placeholder="Paste your public key here — begins with ssh-mldsa44-ed25519, ecdsa-sha2-nistp384, etc."
                         className="font-mono text-xs"
                     />
                 </Field>
