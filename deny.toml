@@ -43,6 +43,7 @@ deny = [
     { crate = "tokio-native-tls", reason = "use rustls" },
     { crate = "openssl", reason = "use rustls" },
     { crate = "openssl-sys", reason = "use rustls" },
+    { crate = "ring", wrappers = ["rustls", "rustls-webpki"], reason = "use aws-lc-rs" },
 ]
 
 [sources]

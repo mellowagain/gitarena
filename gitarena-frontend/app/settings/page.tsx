@@ -117,6 +117,7 @@ const PASSKEYS_KEY = "/api/auth/passkey";
 const EMAILS_KEY = "/api/emails";
 const SESSIONS_KEY = "/api/sessions";
 const SSH_KEYS_KEY = "/api/ssh-keys";
+const NSA_ADVISORY_URL = "https://words.filippo.io/nsa-advisory/";
 
 const deviceDetector = new DeviceDetector();
 
@@ -882,28 +883,49 @@ function KeysTab() {
                                 </thead>
                                 <tbody>
                                     {[
-                                        { type: "ssh-ed25519", status: "recommended" },
-                                        { type: "sk-ssh-ed25519@openssh.com", status: "recommended" },
-                                        { type: "ecdsa-sha2-nistp256", status: "accepted" },
+                                        { type: "ssh-mldsa44-ed25519", status: "recommended" },
+                                        { type: "ssh-mldsa87-p384", status: "recommended" },
+                                        { type: "ssh-ed25519", status: "discouraged", link: NSA_ADVISORY_URL },
+                                        { type: "sk-ssh-ed25519@openssh.com", status: "discouraged", link: NSA_ADVISORY_URL },
+                                        { type: "ecdsa-sha2-nistp256", status: "discouraged", link: NSA_ADVISORY_URL },
                                         { type: "ecdsa-sha2-nistp384", status: "accepted" },
                                         { type: "ecdsa-sha2-nistp521", status: "accepted" },
-                                        { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "accepted" },
-                                        { type: "rsa-sha2-256", status: "accepted" },
-                                        { type: "rsa-sha2-512", status: "accepted" },
-                                        { type: "ssh-rsa", status: "accepted" },
+                                        { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "discouraged", link: NSA_ADVISORY_URL },
+                                        { type: "ssh-rsa ≥ 3072 bits", status: "accepted" },
+                                        { type: "ssh-rsa 2048–3071 bits", status: "discouraged" },
+                                        { type: "ssh-rsa < 2048 bits", status: "rejected" },
                                         { type: "ssh-dss", status: "unsupported" },
-                                    ].map(({ type, status }) => (
+                                    ].map(({ type, status, link }) => (
                                         <tr key={type}>
                                             <td className="font-mono px-3 py-1">{type}</td>
                                             <td className="px-3 py-1 text-right whitespace-nowrap">
                                                 {status === "recommended" && <span className="text-blue-500 font-bold">recommended</span>}
                                                 {status === "accepted" && <span className="text-muted-foreground">accepted</span>}
+                                                {status === "discouraged" &&
+                                                    (link ? (
+                                                        <a
+                                                            href={link}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="text-warning underline underline-offset-2"
+                                                        >
+                                                            discouraged*
+                                                        </a>
+                                                    ) : (
+                                                        <span className="text-warning">discouraged</span>
+                                                    ))}
+                                                {status === "rejected" && <span className="text-destructive">rejected</span>}
                                                 {status === "unsupported" && <span className="text-destructive">unsupported</span>}
                                             </td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
+                            <p className="max-w-sm border-t border-background/20 px-3 py-1.5 opacity-60">
+                                * Discouraged as a precaution: the latest NSA guidance flags EdDSA and every elliptic curve below P-384, and
+                                some cryptographers suspect 256-bit curves like Ed25519 and P-256 are weaker than assumed. Consider
+                                switching to ssh-mldsa44-ed25519 (OpenSSH 10.6+).
+                            </p>
                         </TooltipContent>
                     </Tooltip>
                     <Textarea
@@ -911,7 +933,7 @@ function KeysTab() {
                         rows={4}
                         value={newSSHKey}
                         onChange={(e) => setNewSSHKey(e.target.value)}
-                        placeholder="Paste your public key here — begins with ssh-rsa, ssh-ed25519, etc."
+                        placeholder="Paste your public key here — begins with ssh-mldsa44-ed25519, ecdsa-sha2-nistp384, etc."
                         className="font-mono text-xs"
                     />
                 </Field>
