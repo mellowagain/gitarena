@@ -892,7 +892,7 @@ function KeysTab() {
                                         { type: "ecdsa-sha2-nistp521", status: "accepted" },
                                         { type: "sk-ecdsa-sha2-nistp256@openssh.com", status: "discouraged", link: NSA_ADVISORY_URL },
                                         { type: "ssh-rsa ≥ 3072 bits", status: "accepted" },
-                                        { type: "ssh-rsa 2048 bits", status: "discouraged" },
+                                        { type: "ssh-rsa 2048–3071 bits", status: "discouraged" },
                                         { type: "ssh-rsa < 2048 bits", status: "rejected" },
                                         { type: "ssh-dss", status: "unsupported" },
                                     ].map(({ type, status, link }) => (
