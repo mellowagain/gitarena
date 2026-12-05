@@ -45,6 +45,7 @@ import { LanguageBar } from "@/components/language-bar";
 import { gitarenaTheme } from "@/components/code-block";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { startRegistration } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { formatDistanceToNow } from "date-fns";
@@ -867,16 +868,19 @@ function KeysTab() {
                 </Field>
                 <Field className="gap-1.5">
                     <FieldLabel htmlFor="settings-ssh-key">Key</FieldLabel>
-                    <Tooltip>
-                        <TooltipTrigger asChild>
-                            <p className="text-xs text-muted-foreground underline decoration-dashed underline-offset-2 cursor-default mb-2 w-fit">
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <button
+                                type="button"
+                                className="text-left text-xs text-muted-foreground hover:text-foreground transition-colors underline decoration-dashed underline-offset-2 mb-2 w-fit"
+                            >
                                 Supported algorithms
-                            </p>
-                        </TooltipTrigger>
-                        <TooltipContent className="p-0" side="right">
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 text-xs" align="start">
                             <table className="text-xs">
                                 <thead>
-                                    <tr className="border-b border-background/20">
+                                    <tr className="border-b border-border">
                                         <th className="px-3 py-1.5 text-left font-medium opacity-60">Algorithm</th>
                                         <th className="px-3 py-1.5 text-right font-medium opacity-60">Status</th>
                                     </tr>
@@ -921,13 +925,13 @@ function KeysTab() {
                                     ))}
                                 </tbody>
                             </table>
-                            <p className="max-w-sm border-t border-background/20 px-3 py-1.5 opacity-60">
+                            <p className="max-w-sm border-t border-border px-3 py-1.5 opacity-60">
                                 * Discouraged as a precaution: the latest NSA guidance flags EdDSA and every elliptic curve below P-384, and
                                 some cryptographers suspect 256-bit curves like Ed25519 and P-256 are weaker than assumed. Consider
                                 switching to ssh-mldsa44-ed25519 (OpenSSH 10.6+).
                             </p>
-                        </TooltipContent>
-                    </Tooltip>
+                        </PopoverContent>
+                    </Popover>
                     <Textarea
                         id="settings-ssh-key"
                         rows={4}
