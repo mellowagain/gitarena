@@ -8015,6 +8015,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94be3d86c71b9ed220a675c405e35c7a02565a009bf8da2e9cc13a700320a5c5"
 dependencies = [
  "aes 0.9.3",
+ "aws-lc-rs",
  "bitflags 2.11.1",
  "block-padding",
  "byteorder",
@@ -8057,7 +8058,6 @@ dependencies = [
  "polyval 0.7.1",
  "rand 0.10.3",
  "rand_core 0.10.1",
- "ring",
  "rsa 0.10.0-rc.18",
  "russh-cryptovec",
  "russh-util",

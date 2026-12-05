@@ -28,7 +28,7 @@ use git::hooks::secret_scanning::SECRET_SCANNER;
 use gitarena_macros::from_optional_config;
 use opentelemetry_instrumentation_actix_web::{RequestMetrics, RequestTracing};
 use routes::admin::update_check;
-use rustls::crypto::ring;
+use rustls::crypto::aws_lc_rs;
 use std::env;
 use std::time::Duration;
 use time::Duration as TimeDuration;
@@ -81,7 +81,7 @@ async fn main() -> Result<()> {
     let (telemetry_guards, logger_provider) = telemetry::init("gitarena")?;
     let broadcaster = Broadcaster::new();
 
-    let _ = ring::default_provider().install_default();
+    let _ = aws_lc_rs::default_provider().install_default();
 
     let _log_guards = init_logger(&broadcaster, Some(&logger_provider))?;
 
