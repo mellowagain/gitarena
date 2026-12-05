@@ -4,7 +4,7 @@ use crate::ssh::server::SshServer;
 use anyhow::{Context, Result};
 use gitarena_macros::from_config;
 use russh::keys::ssh_key::LineEnding;
-use russh::keys::{Algorithm, PrivateKey};
+use russh::keys::{Algorithm, EcdsaCurve, PrivateKey};
 use russh::server::{Config, RunningServerHandle, Server};
 use russh::{MethodKind, MethodSet, SshId};
 use std::borrow::Cow;
@@ -28,11 +28,12 @@ pub(crate) async fn init(db_pool: Pool, bind_address: &str) -> Result<Option<Run
     );
 
     let key = {
-        let new_key = PrivateKey::random(&mut rand::rng(), Algorithm::Ed25519).context("failed to generate ed25519 private key for server")?;
+        let new_key = PrivateKey::random(&mut rand::rng(), Algorithm::Ecdsa { curve: EcdsaCurve::NistP384 })
+            .context("failed to generate ecdsa p-384 private key for server")?;
 
         let encoded = new_key
             .to_openssh(LineEnding::LF)
-            .context("failed to serialize ed25519 private key to string")?;
+            .context("failed to serialize ecdsa p-384 private key to string")?;
 
         let mut tx = db_pool.begin().await?;
 
