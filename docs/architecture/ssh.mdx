@@ -100,7 +100,7 @@ The following public key types are accepted. The status matches the **Supported 
 | `rsa-sha2-256`                       | RSA (SHA-256)                            | Depends on key size |
 | `rsa-sha2-512`                       | RSA (SHA-512)                            | Depends on key size |
 
-Ed25519 and P-256 keys still work. They are discouraged as a precaution: recent NSA guidance flags EdDSA and every elliptic curve below P-384. To switch, generate an `ssh-mldsa44-ed25519` key with OpenSSH 10.6 or later.
+Ed25519 and P-256 keys still work. They are discouraged as a precaution: [recent NSA guidance](https://words.filippo.io/nsa-advisory/) flags EdDSA and every elliptic curve below P-384. To switch, generate an `ssh-mldsa44-ed25519` key with OpenSSH 10.6 or later.
 
 RSA keys of 3072 bits or more are accepted, and keys from 2048 to 3071 bits are discouraged. GitArena rejects RSA keys below 2048 bits with `400 Bad Request` and the message `RSA keys must be at least 2048 bits`.
 
