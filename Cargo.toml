@@ -39,6 +39,7 @@ uuid = { version = "1.29.0", features = ["serde"] }
 [patch.crates-io]
 gitarena-macros = { path = "gitarena-macros" }
 gitarena-issues = { path = "gitarena-issues" }
+webauthn-rs-proto = { git = "https://github.com/kanidm/webauthn-rs", rev = "5a8fdf5eda4aeffeab513c24283681a3fc8e539c" }
 
 [profile.release]
 lto = true

@@ -64,6 +64,10 @@ pub(crate) async fn put_ssh_key(
         die!(BAD_REQUEST, "Unsupported key algorithm");
     };
 
+    if public_key.key_data().rsa().is_some_and(|rsa| rsa.key_size() < 2048) {
+        die!(BAD_REQUEST, "RSA keys must be at least 2048 bits");
+    }
+
     let fingerprint = public_key.fingerprint(HashAlg::Sha256).to_string();
     let fingerprint = fingerprint
         .strip_prefix("SHA256:")

@@ -43,8 +43,11 @@ deny = [
     { crate = "tokio-native-tls", reason = "use rustls" },
     { crate = "openssl", reason = "use rustls" },
     { crate = "openssl-sys", reason = "use rustls" },
+    { crate = "ring", wrappers = ["rustls", "rustls-webpki"], reason = "use aws-lc-rs" },
 ]
 
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+# webauthn-rs-proto: ES384 preferred over ES256 (kanidm/webauthn-rs@5a8fdf5), remove once released after 0.6.2
+allow-git = ["https://github.com/kanidm/webauthn-rs"]
