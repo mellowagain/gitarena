@@ -174,7 +174,7 @@ function AddEmailForm({ onAdded }: { onAdded: (id: string) => void }) {
     const { trigger: addEmail, isMutating: adding } = useSWRMutation(EMAILS_KEY, postJsonFetcher<{ email: string }, EmailResponse>, {
         onSuccess: (added) => {
             setValue("");
-            mutate(EMAILS_KEY);
+            void mutate(EMAILS_KEY);
             onAdded(added.id);
             toast.success(`Added ${added.email}. A verification email will be sent if SMTP is configured.`);
         },

@@ -74,7 +74,7 @@ export function ConfirmRemove({ title, description, confirmLabel, triggerLabel, 
                     <AlertDialogAction
                         onClick={(e) => {
                             e.preventDefault();
-                            confirm();
+                            void confirm();
                         }}
                         disabled={pending}
                         className={buttonVariants({ variant: "destructive" })}

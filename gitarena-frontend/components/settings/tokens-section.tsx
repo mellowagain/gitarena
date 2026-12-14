@@ -203,12 +203,12 @@ function TokensSplit({ owner }: { owner: TokenOwner }) {
                             }}
                             onCreated={(result) => {
                                 setCreated(result);
-                                mutate(listKey);
+                                void mutate(listKey);
                                 pick(result.token.id);
                             }}
                             onUpdated={() => {
                                 setEditing(false);
-                                mutate(listKey);
+                                void mutate(listKey);
                                 toast.success("Token updated");
                             }}
                         />
