@@ -38,22 +38,10 @@ import { authFetcher } from "@/lib/fetchers";
 
 import { formatDistanceToNow, addHours, format } from "date-fns";
 import { uuidToDate } from "@/lib/utils";
-import * as allLangs from "linguist-languages";
+import { languageColor } from "@/lib/languages";
 import { LabelBadge } from "@/components/label-badge";
 import { WipBadge } from "@/components/wip-badge";
 import { Badge } from "@/components/ui/badge";
-
-function languageColor(name: string): string {
-    const color = (allLangs as Record<string, { color?: string }>)[name]?.color;
-    if (color) {
-        return color;
-    }
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
-}
 
 interface EmailResponse {
     id: string;

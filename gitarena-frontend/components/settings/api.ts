@@ -33,6 +33,10 @@ export interface SshKeyResponse {
     expiresAt: string | null;
 }
 
+export interface ProfileResponse {
+    repos: { id: string; name: string }[];
+}
+
 export interface PasskeyItem {
     id: string;
     name: string;

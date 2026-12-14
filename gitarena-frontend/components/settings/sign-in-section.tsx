@@ -2,20 +2,20 @@
 
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { startRegistration } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { deleteFetcher, postEmptyFetcher, postJsonVoidFetcher } from "@/lib/fetchers";
-import { uuidToDate } from "@/lib/utils";
+import { formatDateWithRelative, uuidToDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import { PASSKEYS_KEY, type PasskeyItem } from "@/components/settings/api";
 import { WipBadge } from "@/components/wip-badge";
-import { ConfirmRemove, ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { ConfirmRemove } from "@/components/settings/parts";
+import { DetailFacts, DetailHeader, ListStatus, SplitFrame, SplitItem, useSplitSelection } from "@/components/settings/split-frame";
 
 const PASSWORD = "password";
 const TWO_FACTOR = "two-factor";
@@ -50,7 +50,7 @@ function PasskeyDetail({ passkey }: { passkey: PasskeyItem }) {
                     />
                 }
             />
-            <DetailFacts facts={[["Added", `${format(added, "PP")} · ${formatDistanceToNow(added, { addSuffix: true })}`]]} />
+            <DetailFacts facts={[["Added", formatDateWithRelative(added)]]} />
             <p className="mt-8 text-sm text-muted-foreground">
                 Sign in with this passkey using biometrics or a hardware key instead of your password.
             </p>
@@ -114,12 +114,7 @@ export function SignInSection() {
                         <span className="block text-xs text-muted-foreground">Changing it is coming soon</span>
                     </SplitItem>
                     <p className="px-4 pb-1 pt-4 text-xs font-medium uppercase tracking-widest text-muted-foreground sm:px-6">Passkeys</p>
-                    {isLoading && <SplitItemSkeletons rows={1} />}
-                    {!isLoading && error && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your passkeys" onRetry={() => mutate(PASSKEYS_KEY)} />
-                        </div>
-                    )}
+                    <ListStatus isLoading={isLoading} error={error} what="your passkeys" onRetry={() => mutate(PASSKEYS_KEY)} rows={1} />
                     {!isLoading && !error && passkeys?.length === 0 && (
                         <p className="px-4 py-2 text-sm text-muted-foreground sm:px-6">No passkeys yet.</p>
                     )}

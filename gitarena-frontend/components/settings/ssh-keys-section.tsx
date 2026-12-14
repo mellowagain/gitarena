@@ -9,7 +9,7 @@ import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { deleteFetcher, putJsonFetcher } from "@/lib/fetchers";
 import { NSA_ADVISORY_URL, isDiscouragedKey, sshAlgorithms, type SshAlgorithmStatus } from "@/lib/ssh-algorithms";
-import { uuidToDate } from "@/lib/utils";
+import { formatDateWithRelative, uuidToDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -19,8 +19,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { SSH_KEYS_KEY, type SshKeyResponse } from "@/components/settings/api";
-import { ConfirmRemove, CopyButton, ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { ConfirmRemove, CopyButton } from "@/components/settings/parts";
+import { DetailFacts, DetailHeader, ListStatus, SplitFrame, SplitItem, useSplitSelection } from "@/components/settings/split-frame";
 
 const SSH_DOCS_URL = "/docs/features/authentication#ssh-keys";
 const NEW = "new";
@@ -132,7 +132,7 @@ function SshKeyDetail({ sshKey, onRemoved }: { sshKey: SshKeyResponse; onRemoved
                             SHA256:{sshKey.fingerprint}
                         </span>,
                     ],
-                    ["Added", `${format(added, "PP")} · ${formatDistanceToNow(added, { addSuffix: true })}`],
+                    ["Added", formatDateWithRelative(added)],
                     ["Expires", sshKey.expiresAt ? format(new Date(sshKey.expiresAt), "PP") : "Never"],
                 ]}
             />
@@ -277,15 +277,13 @@ export function SshKeysSection() {
             }
             list={
                 <>
-                    {isLoading && <SplitItemSkeletons rows={2} />}
-                    {!isLoading && error && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your SSH keys" onRetry={() => mutate(SSH_KEYS_KEY)} />
-                        </div>
-                    )}
-                    {!isLoading && !error && sshKeys?.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6">No SSH keys yet.</p>
-                    )}
+                    <ListStatus
+                        isLoading={isLoading}
+                        error={error}
+                        what="your SSH keys"
+                        onRetry={() => mutate(SSH_KEYS_KEY)}
+                        empty={sshKeys?.length === 0 && "No SSH keys yet."}
+                    />
                     {sshKeys?.map((sshKey) => (
                         <SplitItem key={sshKey.id} selected={sshKey.id === selectedKey?.id} onSelect={() => select(sshKey.id)}>
                             <span className="flex items-center justify-between gap-2">

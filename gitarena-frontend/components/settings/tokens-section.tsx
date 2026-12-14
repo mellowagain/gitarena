@@ -8,7 +8,7 @@ import { Pencil, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { deleteFetcher } from "@/lib/fetchers";
-import { uuidToDate } from "@/lib/utils";
+import { formatDateWithRelative, uuidToDate } from "@/lib/utils";
 import {
     tokenListKey,
     tokenScopeLabels,
@@ -23,8 +23,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { ConfirmRemove, ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { ConfirmRemove } from "@/components/settings/parts";
+import {
+    DetailFacts,
+    DetailHeader,
+    ListStatus,
+    SplitFrame,
+    SplitItem,
+    SplitItemSkeletons,
+    useSplitSelection,
+} from "@/components/settings/split-frame";
 
 const NEW = "new";
 
@@ -92,7 +100,7 @@ function TokenDetail({ token, onRevoked, secret, onDismissSecret, onEdit }: Toke
                             ? `${tokenScopeLabels[token.scope]}: ${scopeTargets.join(", ")}`
                             : tokenScopeLabels[token.scope],
                     ],
-                    ["Created", `${format(created, "PP")} · ${formatDistanceToNow(created, { addSuffix: true })}`],
+                    ["Created", formatDateWithRelative(created)],
                     ["Last used", token.lastUsedAt ? formatDistanceToNow(new Date(token.lastUsedAt), { addSuffix: true }) : "Never"],
                     ["Expires", token.expiresAt ? format(new Date(token.expiresAt), "PP") : "Never"],
                     ...(token.revokedAt ? [["Revoked", format(new Date(token.revokedAt), "PP")] as [string, string]] : []),
@@ -147,15 +155,13 @@ function TokensSplit({ owner }: { owner: TokenOwner }) {
             }
             list={
                 <>
-                    {isLoading && <SplitItemSkeletons rows={2} />}
-                    {!isLoading && error && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your tokens" onRetry={() => mutate(listKey)} />
-                        </div>
-                    )}
-                    {!isLoading && !error && tokens?.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6">No tokens yet.</p>
-                    )}
+                    <ListStatus
+                        isLoading={isLoading}
+                        error={error}
+                        what="your tokens"
+                        onRetry={() => mutate(listKey)}
+                        empty={tokens?.length === 0 && "No tokens yet."}
+                    />
                     {tokens?.map((token) => {
                         const status = tokenStatus(token);
                         return (

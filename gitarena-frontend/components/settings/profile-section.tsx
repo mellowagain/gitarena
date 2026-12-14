@@ -3,18 +3,15 @@
 import Link from "next/link";
 import useSWR from "swr";
 import { format } from "date-fns";
-import { ChevronLeft, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { uuidToDate } from "@/lib/utils";
 import { AvatarManagement } from "@/components/avatar-management";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InfoRow } from "@/components/settings/parts";
+import { BackLink, InfoRow } from "@/components/settings/parts";
+import type { ProfileResponse } from "@/components/settings/api";
 import { GroupTabs } from "@/components/settings/group-tabs";
-
-interface ProfileResponse {
-    repos: { id: string }[];
-}
 
 export function ProfileSection() {
     const { user: me, isLoading } = useAuth();
@@ -22,13 +19,9 @@ export function ProfileSection() {
 
     return (
         <div className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-6xl border-border px-4 pb-10 pt-6 sm:px-6 lg:border-x">
-            <Link
-                href="/settings"
-                className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
-            >
-                <ChevronLeft className="size-4" />
+            <BackLink href="/settings" className="lg:hidden">
                 All settings
-            </Link>
+            </BackLink>
             <h1 className="sr-only">Profile</h1>
             <GroupTabs slug="profile" compact className="sm:w-fit" />
 

@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { TopBar } from "@/components/top-bar";
 import { useAuth } from "@/hooks/use-auth";
 import { findSettingsSection, type SettingsSlug } from "@/lib/settings-sections";
-import { cn } from "@/lib/utils";
 import { SettingsOverview } from "@/components/settings/overview";
 import { ProfileSection } from "@/components/settings/profile-section";
 import { EmailsSection } from "@/components/settings/emails-section";
@@ -59,9 +58,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
             <main className="flex-1">
                 {visited.filter(hasPanel).map((entry) => (
                     <Activity key={entry} mode={entry === slug ? "visible" : "hidden"}>
-                        <div className={cn(!findSettingsSection(entry)?.wide && "mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10")}>
-                            {sectionComponents[entry]()}
-                        </div>
+                        {sectionComponents[entry]()}
                     </Activity>
                 ))}
                 {children}

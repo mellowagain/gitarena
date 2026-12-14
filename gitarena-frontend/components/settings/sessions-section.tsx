@@ -1,31 +1,20 @@
 "use client";
 
-import { useState } from "react";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { LogOut, Monitor, Smartphone, Terminal } from "lucide-react";
 import { toast } from "sonner";
 import DeviceDetector from "device-detector-js";
 import { deleteFetcher } from "@/lib/fetchers";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { formatDateWithRelative } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SESSIONS_KEY, type SessionResponse } from "@/components/settings/api";
-import { ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { ConfirmRemove } from "@/components/settings/parts";
+import { DetailFacts, DetailHeader, ListStatus, SplitFrame, SplitItem, useSplitSelection } from "@/components/settings/split-frame";
 
 const deviceDetector = new DeviceDetector();
 
@@ -81,7 +70,7 @@ function SessionDetail({ session }: { session: SessionResponse }) {
                         </span>,
                     ],
                     ["Location", sessionLocation(session)],
-                    ["Last active", `${format(lastActive, "PPpp")} · ${formatDistanceToNow(lastActive, { addSuffix: true })}`],
+                    ["Last active", formatDateWithRelative(lastActive, "PPpp")],
                     ["Client", device.isBrowser ? "Browser" : "API or command-line client"],
                     [
                         "User agent",
@@ -105,49 +94,28 @@ function sessionLocation(session: SessionResponse) {
 }
 
 function SignOutOthers({ count }: { count: number }) {
-    const [open, setOpen] = useState(false);
-    const { trigger: revokeAll, isMutating } = useSWRMutation(SESSIONS_KEY, deleteFetcher, {
+    const { trigger: revokeAll } = useSWRMutation(SESSIONS_KEY, deleteFetcher, {
         onError: (err: Error) => toast.error(err.message),
     });
-
-    async function confirm() {
-        await revokeAll();
-        await mutate(SESSIONS_KEY);
-        setOpen(false);
-        toast.success(`Signed out ${count === 1 ? "1 other session" : `${count} other sessions`}`);
-    }
+    const others = count === 1 ? "1 other session" : `${count} other sessions`;
 
     return (
-        <AlertDialog open={open} onOpenChange={(next) => !isMutating && setOpen(next)}>
-            <AlertDialogTrigger asChild>
+        <ConfirmRemove
+            title={`Sign out ${others}?`}
+            description="Every device except this one will have to sign in again. This device stays signed in."
+            confirmLabel="Sign out others"
+            trigger={
                 <Button variant="outline" size="sm">
                     <LogOut />
                     Sign out others
                 </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>Sign out {count === 1 ? "1 other session" : `${count} other sessions`}?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        Every device except this one will have to sign in again. This device stays signed in.
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isMutating}>Cancel</AlertDialogCancel>
-                    <AlertDialogAction
-                        onClick={(e) => {
-                            e.preventDefault();
-                            confirm().catch(() => undefined);
-                        }}
-                        disabled={isMutating}
-                        className={buttonVariants({ variant: "destructive" })}
-                    >
-                        {isMutating && <Spinner />}
-                        Sign out others
-                    </AlertDialogAction>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+            }
+            onConfirm={async () => {
+                await revokeAll();
+                await mutate(SESSIONS_KEY);
+                toast.success(`Signed out ${others}`);
+            }}
+        />
     );
 }
 
@@ -164,12 +132,7 @@ export function SessionsSection() {
             action={others > 0 ? <SignOutOthers count={others} /> : undefined}
             list={
                 <>
-                    {isLoading && <SplitItemSkeletons rows={3} />}
-                    {!isLoading && error && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your sessions" onRetry={() => mutate(SESSIONS_KEY)} />
-                        </div>
-                    )}
+                    <ListStatus isLoading={isLoading} error={error} what="your sessions" onRetry={() => mutate(SESSIONS_KEY)} rows={3} />
                     {sorted?.map((session) => {
                         const device = parseDevice(session.userAgent);
                         const DeviceIcon = !device.isBrowser ? Terminal : device.isMobile ? Smartphone : Monitor;

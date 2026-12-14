@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import * as allLangs from "linguist-languages";
+import { languageColor } from "@/lib/languages";
 
 type LinguistEntry = {
     color?: string;
@@ -14,18 +15,6 @@ type Language = {
     percentage: number;
     color: string;
 };
-
-function languageFallbackColor(name: string): string {
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
-}
-
-function languageColor(name: string): string {
-    return (allLangs as Record<string, LinguistEntry>)[name]?.color ?? languageFallbackColor(name);
-}
 
 function groupLanguages(raw: Record<string, number>): Record<string, number> {
     const grouped: Record<string, number> = {};

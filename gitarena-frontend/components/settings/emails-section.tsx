@@ -18,15 +18,15 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { EMAILS_KEY, type EmailResponse } from "@/components/settings/api";
-import { ConfirmRemove, CopyButton, ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { ConfirmRemove, CopyButton } from "@/components/settings/parts";
+import { DetailFacts, DetailHeader, ListStatus, SplitFrame, SplitItem, useSplitSelection } from "@/components/settings/split-frame";
 
 const NEW = "new";
 const COMMIT = "commit";
 
 type EmailPatch = { primary?: boolean; notification?: boolean; public?: boolean };
 
-function useEmailMutations() {
+function EmailDetail({ email }: { email: EmailResponse }) {
     const { trigger: patchEmail } = useSWRMutation(
         EMAILS_KEY,
         (_url: string, { arg }: { arg: { id: string; patch: EmailPatch } }) =>
@@ -46,12 +46,6 @@ function useEmailMutations() {
             postJsonVoidFetcher<Record<string, never>>(`/api/emails/${arg.id}/verify`, { arg: {} }),
         { onError: (err: Error) => toast.error(err.message), revalidate: false }
     );
-
-    return { patchEmail, deleteEmail, resendVerification, resending };
-}
-
-function EmailDetail({ email }: { email: EmailResponse }) {
-    const { patchEmail, deleteEmail, resendVerification, resending } = useEmailMutations();
     const verified = email.verifiedAt !== null;
 
     async function resend() {
@@ -293,12 +287,7 @@ export function EmailsSection() {
             }
             list={
                 <>
-                    {isLoading && <SplitItemSkeletons rows={2} />}
-                    {!isLoading && error && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your email addresses" onRetry={() => mutate(EMAILS_KEY)} />
-                        </div>
-                    )}
+                    <ListStatus isLoading={isLoading} error={error} what="your email addresses" onRetry={() => mutate(EMAILS_KEY)} />
                     {emails?.map((email) => (
                         <SplitItem key={email.id} selected={email.id === selectedEmail?.id} onSelect={() => select(email.id)}>
                             <span className="block truncate text-sm font-medium">{email.email}</span>

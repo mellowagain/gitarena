@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { findSettingsSection } from "@/lib/settings-sections";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GroupTabs } from "@/components/settings/group-tabs";
+import { BackLink, ListError } from "@/components/settings/parts";
 
 interface SplitFrameProps {
     slug: string;
@@ -30,13 +30,9 @@ export function SplitFrame({ slug, action, toolbar, list, detail, detailOpen, on
                 )}
             >
                 <div className="px-4 sm:px-6">
-                    <Link
-                        href="/settings"
-                        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground lg:hidden"
-                    >
-                        <ChevronLeft className="size-4" />
+                    <BackLink href="/settings" className="lg:hidden">
                         All settings
-                    </Link>
+                    </BackLink>
                     <GroupTabs slug={slug} compact />
                     <div className="flex items-center justify-between gap-3 pb-3 pt-5">
                         <h1 className="min-w-0 text-xl font-semibold tracking-tight">{section?.title}</h1>
@@ -91,6 +87,31 @@ export function SplitItemSkeletons({ rows }: { rows: number }) {
             <Skeleton className="h-3 w-48" />
         </div>
     ));
+}
+
+interface ListStatusProps {
+    isLoading: boolean;
+    error: unknown;
+    what: string;
+    onRetry: () => void;
+    rows?: number;
+    empty?: string | false;
+}
+
+export function ListStatus({ isLoading, error, what, onRetry, rows = 2, empty }: ListStatusProps) {
+    if (isLoading) {
+        return <SplitItemSkeletons rows={rows} />;
+    }
+
+    if (error) {
+        return (
+            <div className="px-4 sm:px-6">
+                <ListError what={what} onRetry={onRetry} />
+            </div>
+        );
+    }
+
+    return empty ? <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6">{empty}</p> : null;
 }
 
 export function DetailHeader({ title, badges, actions }: { title: ReactNode; badges?: ReactNode; actions?: ReactNode }) {

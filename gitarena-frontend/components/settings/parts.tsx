@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, Copy, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { Check, ChevronLeft, Copy, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
     AlertDialog,
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 export function ListError({ what, onRetry }: { what: string; onRetry: () => void }) {
     return (
@@ -28,16 +30,14 @@ export function ListError({ what, onRetry }: { what: string; onRetry: () => void
     );
 }
 
-interface ConfirmRemoveProps {
+type ConfirmRemoveProps = {
     title: string;
     description: ReactNode;
     confirmLabel: string;
-    triggerLabel: string;
-    triggerText?: string;
     onConfirm: () => Promise<unknown>;
-}
+} & ({ trigger: ReactNode } | { triggerLabel: string; triggerText?: string });
 
-export function ConfirmRemove({ title, description, confirmLabel, triggerLabel, triggerText = "Remove", onConfirm }: ConfirmRemoveProps) {
+export function ConfirmRemove({ title, description, confirmLabel, onConfirm, ...triggerProps }: ConfirmRemoveProps) {
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(false);
 
@@ -57,10 +57,14 @@ export function ConfirmRemove({ title, description, confirmLabel, triggerLabel, 
     return (
         <AlertDialog open={open} onOpenChange={(next) => !pending && setOpen(next)}>
             <AlertDialogTrigger asChild>
-                <Button variant="outline" size="sm" aria-label={triggerLabel} className="shrink-0">
-                    <Trash2 />
-                    <span className="hidden sm:inline">{triggerText}</span>
-                </Button>
+                {"trigger" in triggerProps ? (
+                    triggerProps.trigger
+                ) : (
+                    <Button variant="outline" size="sm" aria-label={triggerProps.triggerLabel} className="shrink-0">
+                        <Trash2 />
+                        <span className="hidden sm:inline">{triggerProps.triggerText ?? "Remove"}</span>
+                    </Button>
+                )}
             </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
@@ -123,5 +127,20 @@ export function InfoRow({ label, children, note }: { label: string; children: Re
             <span className="min-w-0">{children}</span>
             {note && <span className="text-muted-foreground">{note}</span>}
         </div>
+    );
+}
+
+export function BackLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+    return (
+        <Link
+            href={href}
+            className={cn(
+                "mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground",
+                className
+            )}
+        >
+            <ChevronLeft className="size-4" />
+            {children}
+        </Link>
     );
 }

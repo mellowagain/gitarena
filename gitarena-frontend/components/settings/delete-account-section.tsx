@@ -4,16 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR, { mutate } from "swr";
-import { ChevronLeft, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { DeleteUserDialog } from "@/components/delete-user-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { InfoRow } from "@/components/settings/parts";
-
-interface ProfileResponse {
-    repos: { id: string; name: string }[];
-}
+import { BackLink, InfoRow } from "@/components/settings/parts";
+import type { ProfileResponse } from "@/components/settings/api";
 
 const SHOWN_REPOS = 8;
 
@@ -26,13 +23,7 @@ export function DeleteAccountSection() {
 
     return (
         <div className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-6xl border-border px-4 pb-10 pt-6 sm:px-6 lg:border-x">
-            <Link
-                href="/settings/profile"
-                className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-            >
-                <ChevronLeft className="size-4" />
-                Profile
-            </Link>
+            <BackLink href="/settings/profile">Profile</BackLink>
             <h1 className="text-3xl font-semibold tracking-tight">Delete account</h1>
 
             <div className="mt-10 border-b border-border">

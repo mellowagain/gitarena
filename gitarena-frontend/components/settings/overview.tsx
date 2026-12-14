@@ -135,7 +135,7 @@ export function SettingsOverview() {
     const statuses = useStatuses();
 
     return (
-        <div>
+        <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10">
             <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
 
             <div className="mt-8 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">

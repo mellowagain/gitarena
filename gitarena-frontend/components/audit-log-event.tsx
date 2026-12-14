@@ -44,9 +44,31 @@ function subjectLink(event: EventResponse, link: boolean): ReactNode {
     );
 }
 
+const labelledEvents: Record<string, [label: string, key: string, fallback: string]> = {
+    "ssh_key.added": ["Added SSH key", "title", "a key"],
+    "ssh_key.removed": ["Removed SSH key", "title", "a key"],
+    "passkey.added": ["Added passkey", "name", "a passkey"],
+    "passkey.removed": ["Removed passkey", "name", "a passkey"],
+    "email.added": ["Added email", "email", "an email"],
+    "email.removed": ["Removed email", "email", "an email"],
+    "email.verified": ["Verified email", "email", "an email"],
+    "email.updated": ["Updated email settings", "email", "an email"],
+    "email.primary_changed": ["Changed primary email to", "email", "an email"],
+};
+
+function payloadString(payload: Record<string, unknown>, key: string, fallback: string): string {
+    const value = payload[key];
+    return typeof value === "string" ? value : fallback;
+}
+
 export function describeSecurity(event: EventResponse, { link = true }: { link?: boolean } = {}): ReactNode {
     const { type, payload } = event;
     const subject = subjectLink(event, link);
+
+    if (Object.hasOwn(labelledEvents, type)) {
+        const [label, key, fallback] = labelledEvents[type];
+        return `${label}: ${payloadString(payload, key, fallback)}`;
+    }
 
     switch (type) {
         case "auth.login":
@@ -59,50 +81,14 @@ export function describeSecurity(event: EventResponse, { link = true }: { link?:
             return "Session revoked";
         case "session.revoked_all":
             return "All other sessions revoked";
-        case "ssh_key.added": {
-            const title = typeof payload.title === "string" ? payload.title : "a key";
-            return `Added SSH key: ${title}`;
-        }
-        case "ssh_key.removed": {
-            const title = typeof payload.title === "string" ? payload.title : "a key";
-            return `Removed SSH key: ${title}`;
-        }
-        case "passkey.added": {
-            const name = typeof payload.name === "string" ? payload.name : "a passkey";
-            return `Added passkey: ${name}`;
-        }
-        case "passkey.removed": {
-            const name = typeof payload.name === "string" ? payload.name : "a passkey";
-            return `Removed passkey: ${name}`;
-        }
-        case "email.added": {
-            const email = typeof payload.email === "string" ? payload.email : "an email";
-            return `Added email: ${email}`;
-        }
-        case "email.removed": {
-            const email = typeof payload.email === "string" ? payload.email : "an email";
-            return `Removed email: ${email}`;
-        }
-        case "email.verified": {
-            const email = typeof payload.email === "string" ? payload.email : "an email";
-            return `Verified email: ${email}`;
-        }
-        case "email.updated": {
-            const email = typeof payload.email === "string" ? payload.email : "an email";
-            return `Updated email settings: ${email}`;
-        }
-        case "email.primary_changed": {
-            const email = typeof payload.email === "string" ? payload.email : "an email";
-            return `Changed primary email to: ${email}`;
-        }
         case "user.disabled":
             return subject ? <>Account disabled: {subject}</> : "Account disabled";
         case "user.deleted": {
-            const username = typeof payload.username === "string" ? payload.username : "an account";
+            const username = payloadString(payload, "username", "an account");
             return `Deleted account ${username}`;
         }
         case "privilege.granted": {
-            const level = typeof payload.new_level === "string" ? payload.new_level : "access";
+            const level = payloadString(payload, "new_level", "access");
             return subject ? (
                 <>
                     Granted {level} access to {subject}
@@ -112,8 +98,8 @@ export function describeSecurity(event: EventResponse, { link = true }: { link?:
             );
         }
         case "privilege.changed": {
-            const oldLevel = typeof payload.old_level === "string" ? payload.old_level : "?";
-            const newLevel = typeof payload.new_level === "string" ? payload.new_level : "?";
+            const oldLevel = payloadString(payload, "old_level", "?");
+            const newLevel = payloadString(payload, "new_level", "?");
             return subject ? (
                 <>
                     Changed access from {oldLevel} to {newLevel} for {subject}
@@ -125,7 +111,7 @@ export function describeSecurity(event: EventResponse, { link = true }: { link?:
         case "privilege.revoked":
             return subject ? <>Revoked access from {subject}</> : "Revoked access";
         case "repo.visibility_changed": {
-            const visibility = typeof payload.visibility === "string" ? payload.visibility : "unknown";
+            const visibility = payloadString(payload, "visibility", "unknown");
             return subject ? (
                 <>
                     Changed {subject} visibility to {visibility}
@@ -137,7 +123,7 @@ export function describeSecurity(event: EventResponse, { link = true }: { link?:
         case "repo.transferred":
             return subject ? <>Transferred {subject}</> : "Transferred repository";
         case "repo.deleted": {
-            const name = typeof payload.name === "string" ? payload.name : "a repository";
+            const name = payloadString(payload, "name", "a repository");
             const namespace = typeof payload.namespace === "string" ? `${payload.namespace}/` : "";
             return `Deleted repository ${namespace}${name}`;
         }

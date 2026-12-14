@@ -7,7 +7,7 @@ import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 import { jsonFetcher } from "@/lib/fetchers";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import * as allLangs from "linguist-languages";
+import { languageColor } from "@/lib/languages";
 import { TopBar } from "@/components/top-bar";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { gitarenaTheme, detectLanguage } from "@/components/code-block";
@@ -194,20 +194,6 @@ const MOCK_MRS = [
         head: "refactor/auth-split",
     },
 ];
-
-type LinguistEntry = { color?: string };
-
-function languageColor(name: string): string {
-    const entry = (allLangs as Record<string, LinguistEntry>)[name];
-    if (entry?.color) {
-        return entry.color;
-    }
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
-}
 
 // ── Syntax-highlighted match rendering ─────────────────────────────────────────
 

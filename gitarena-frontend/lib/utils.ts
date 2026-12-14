@@ -2,7 +2,7 @@ import bs58 from "bs58";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { enUS } from "date-fns/locale";
-import type { Locale } from "date-fns";
+import { format, formatDistanceToNow, type Locale } from "date-fns";
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
@@ -51,4 +51,8 @@ export function uuidToDate(uuid: string): Date {
 export function forgeEmail(userId: string, domain: string): string {
     const bytes = Uint8Array.from(userId.replace(/-/g, "").match(/../g)!, (byte) => Number.parseInt(byte, 16));
     return `${bs58.encode(bytes)}@${domain}`;
+}
+
+export function formatDateWithRelative(date: Date, pattern = "PP"): string {
+    return `${format(date, pattern)} · ${formatDistanceToNow(date, { addSuffix: true })}`;
 }

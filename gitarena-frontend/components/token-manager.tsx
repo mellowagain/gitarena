@@ -150,8 +150,8 @@ function TokenRow({
 
 interface TokenManagerProps {
     owner: TokenOwner;
-    title?: string;
-    description?: string;
+    title: string;
+    description: string;
 }
 
 /** Lists and manages the API tokens of a single owner: a user, an organization, a repository or the instance itself. */
@@ -216,13 +216,11 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
     return (
         <div>
             <div className="flex items-start justify-between gap-4 mb-6">
-                {title && (
-                    <div>
-                        <h2 className="text-lg font-semibold">{title}</h2>
-                        <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
-                    </div>
-                )}
-                <Button onClick={() => setCreating(true)} className="ml-auto">
+                <div>
+                    <h2 className="text-lg font-semibold">{title}</h2>
+                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
+                </div>
+                <Button onClick={() => setCreating(true)}>
                     <Plus className="h-4 w-4" />
                     New token
                 </Button>

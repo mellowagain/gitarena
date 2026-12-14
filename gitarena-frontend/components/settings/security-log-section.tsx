@@ -11,8 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { SECURITY_LOG_KEY } from "@/components/settings/api";
-import { ListError } from "@/components/settings/parts";
-import { DetailFacts, DetailHeader, SplitFrame, SplitItem, SplitItemSkeletons, useSplitSelection } from "@/components/settings/split-frame";
+import { DetailFacts, DetailHeader, ListStatus, SplitFrame, SplitItem, useSplitSelection } from "@/components/settings/split-frame";
 
 const PAGE_SIZE = 20;
 const ALL = "all";
@@ -83,17 +82,18 @@ export function SecurityLogSection() {
             }
             list={
                 <>
-                    {isLoading && <SplitItemSkeletons rows={6} />}
-                    {!isLoading && error && !data && (
-                        <div className="px-4 sm:px-6">
-                            <ListError what="your security log" onRetry={() => mutate()} />
-                        </div>
-                    )}
-                    {!isLoading && data && events.length === 0 && (
-                        <p className="px-4 py-3 text-sm text-muted-foreground sm:px-6">
-                            {type === ALL ? "No security events yet." : `No “${filterLabel}” events on your account.`}
-                        </p>
-                    )}
+                    <ListStatus
+                        isLoading={isLoading}
+                        error={error && !data}
+                        what="your security log"
+                        onRetry={() => mutate()}
+                        rows={6}
+                        empty={
+                            !!data &&
+                            events.length === 0 &&
+                            (type === ALL ? "No security events yet." : `No “${filterLabel}” events on your account.`)
+                        }
+                    />
                     {events.map((event) => (
                         <SplitItem key={event.id} selected={event.id === selected?.id} onSelect={() => select(event.id)}>
                             <span className="flex items-start gap-3">
