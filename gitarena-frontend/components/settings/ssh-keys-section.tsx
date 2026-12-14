@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { flushSync } from "react-dom";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { format, formatDistanceToNow } from "date-fns";
@@ -83,7 +84,7 @@ function SupportedAlgorithms() {
     );
 }
 
-function SshKeyDetail({ sshKey }: { sshKey: SshKeyResponse }) {
+function SshKeyDetail({ sshKey, onRemoved }: { sshKey: SshKeyResponse; onRemoved: () => void }) {
     const { trigger: deleteKey } = useSWRMutation(SSH_KEYS_KEY, () => deleteFetcher(`/api/ssh-keys/${sshKey.id}`), {
         onError: (err: Error) => toast.error(err.message),
     });
@@ -110,6 +111,7 @@ function SshKeyDetail({ sshKey }: { sshKey: SshKeyResponse }) {
                             onConfirm={async () => {
                                 await deleteKey();
                                 await mutate(SSH_KEYS_KEY);
+                                onRemoved();
                                 toast.success(`Removed SSH key ${sshKey.title}`);
                             }}
                         />
@@ -261,13 +263,14 @@ function AddSshKeyForm({ onAdded }: { onAdded: (id: string) => void }) {
 export function SshKeysSection() {
     const { data: sshKeys, isLoading, error } = useSWR<SshKeyResponse[]>(SSH_KEYS_KEY);
     const { selectedId, detailOpen, select, back } = useSplitSelection();
+    const addButtonRef = useRef<HTMLButtonElement>(null);
     const selectedKey = selectedId === NEW ? undefined : (sshKeys?.find((sshKey) => sshKey.id === selectedId) ?? sshKeys?.[0]);
 
     return (
         <SplitFrame
             slug="ssh-keys"
             action={
-                <Button variant="outline" size="sm" onClick={() => select(NEW)}>
+                <Button ref={addButtonRef} variant="outline" size="sm" onClick={() => select(NEW)}>
                     <Plus />
                     Add
                 </Button>
@@ -306,7 +309,14 @@ export function SshKeysSection() {
                 isLoading ? (
                     <Skeleton className="h-40 w-full" />
                 ) : selectedKey ? (
-                    <SshKeyDetail key={selectedKey.id} sshKey={selectedKey} />
+                    <SshKeyDetail
+                        key={selectedKey.id}
+                        sshKey={selectedKey}
+                        onRemoved={() => {
+                            flushSync(back);
+                            addButtonRef.current?.focus();
+                        }}
+                    />
                 ) : (
                     <>
                         <DetailHeader title="Add an SSH key" />
