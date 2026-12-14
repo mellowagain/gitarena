@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { format } from "date-fns";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
@@ -174,7 +174,11 @@ function AddEmailForm({ onAdded }: { onAdded: (id: string) => void }) {
     const [value, setValue] = useState("");
     const [error, setError] = useState<string | null>(null);
 
-    const { trigger: addEmail, isMutating: adding } = useSWRMutation(EMAILS_KEY, postJsonFetcher<{ email: string }, EmailResponse>, {
+    const {
+        trigger: addEmail,
+        reset,
+        isMutating: adding,
+    } = useSWRMutation(EMAILS_KEY, postJsonFetcher<{ email: string }, EmailResponse>, {
         onSuccess: (added) => {
             setValue("");
             void mutate<EmailResponse[]>(EMAILS_KEY, (current) => [...(current ?? []), added]);
@@ -183,6 +187,8 @@ function AddEmailForm({ onAdded }: { onAdded: (id: string) => void }) {
         },
         onError: (err: Error) => setError(err.message),
     });
+
+    useEffect(() => reset, [reset]);
 
     function submit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -317,7 +323,7 @@ export function EmailsSection() {
                 ) : isLoading ? (
                     <Skeleton className="h-40 w-full" />
                 ) : selectedEmail ? (
-                    <EmailDetail email={selectedEmail} />
+                    <EmailDetail key={selectedEmail.id} email={selectedEmail} />
                 ) : (
                     <>
                         <DetailHeader title="Add an email address" />

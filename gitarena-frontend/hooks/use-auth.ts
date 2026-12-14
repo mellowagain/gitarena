@@ -1,4 +1,4 @@
-import useSWR, { mutate as globalMutate } from "swr";
+import useSWR, { useSWRConfig, type Cache, type ScopedMutator } from "swr";
 import useSWRMutation from "swr/mutation";
 import { authFetcher, postJsonFetcher, postFetcher } from "@/lib/fetchers";
 
@@ -19,11 +19,17 @@ interface RegisterArgs {
     password: string;
 }
 
-function clearAccountCache() {
-    return globalMutate((key) => key !== "/api/auth/me", undefined);
+function clearAccountCache(cache: Cache, globalMutate: ScopedMutator) {
+    const infiniteKeys = [...cache.keys()].filter((key) => key.startsWith("$inf$"));
+
+    return Promise.all([
+        globalMutate((key) => key !== "/api/auth/me", undefined),
+        ...infiniteKeys.map((key) => globalMutate(key, undefined)),
+    ]);
 }
 
 export function useAuth() {
+    const { cache, mutate: globalMutate } = useSWRConfig();
     const { data, error, isLoading, mutate } = useSWR<AuthUser | null>("/api/auth/me", authFetcher, {
         shouldRetryOnError: false,
         revalidateOnFocus: true,
@@ -43,7 +49,7 @@ export function useAuth() {
         error: loginError,
     } = useSWRMutation<AuthUser, Error, string, LoginArgs>("/api/auth/login", postJsonFetcher, {
         onSuccess: (user) => {
-            void clearAccountCache();
+            void clearAccountCache(cache, globalMutate);
             void mutate(user, { revalidate: false });
         },
     });
@@ -54,7 +60,7 @@ export function useAuth() {
         error: logoutError,
     } = useSWRMutation("/api/auth/logout", postFetcher, {
         onSuccess: () => {
-            void clearAccountCache();
+            void clearAccountCache(cache, globalMutate);
             void mutate(null, { revalidate: false });
         },
     });

@@ -306,7 +306,7 @@ export function SshKeysSection() {
                 isLoading ? (
                     <Skeleton className="h-40 w-full" />
                 ) : selectedKey ? (
-                    <SshKeyDetail sshKey={selectedKey} />
+                    <SshKeyDetail key={selectedKey.id} sshKey={selectedKey} />
                 ) : (
                     <>
                         <DetailHeader title="Add an SSH key" />
