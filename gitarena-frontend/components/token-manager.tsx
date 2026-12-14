@@ -4,7 +4,7 @@ import { useState } from "react";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle, Check, Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
     AlertDialog,
@@ -33,11 +33,10 @@ import {
     tokenTypeLabels,
     tokenTypesFor,
 } from "@/lib/tokens";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 /** The secret is returned only once, right after creation, so it stays on screen until dismissed. */
-function SecretPanel({ result, onDismiss }: { result: CreateTokenResponse; onDismiss: () => void }) {
+export function SecretPanel({ result, onDismiss }: { result: CreateTokenResponse; onDismiss: () => void }) {
     const [copied, setCopied] = useState(false);
 
     async function copy() {
@@ -151,8 +150,8 @@ function TokenRow({
 
 interface TokenManagerProps {
     owner: TokenOwner;
-    title: string;
-    description: string;
+    title?: string;
+    description?: string;
 }
 
 /** Lists and manages the API tokens of a single owner: a user, an organization, a repository or the instance itself. */
@@ -217,11 +216,13 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
     return (
         <div>
             <div className="flex items-start justify-between gap-4 mb-6">
-                <div>
-                    <h2 className="text-lg font-semibold">{title}</h2>
-                    <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
-                </div>
-                <Button onClick={() => setCreating(true)}>
+                {title && (
+                    <div>
+                        <h2 className="text-lg font-semibold">{title}</h2>
+                        <p className="text-sm text-muted-foreground mt-0.5 leading-relaxed">{description}</p>
+                    </div>
+                )}
+                <Button onClick={() => setCreating(true)} className="ml-auto">
                     <Plus className="h-4 w-4" />
                     New token
                 </Button>
@@ -229,10 +230,12 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
 
             {created && <SecretPanel result={created} onDismiss={() => setCreated(null)} />}
 
-            <label className="flex items-center gap-2.5 mb-4 w-fit cursor-pointer">
-                <Switch checked={includeRevoked} onCheckedChange={setIncludeRevoked} />
-                <span className="text-sm text-muted-foreground">Show revoked tokens</span>
-            </label>
+            {(includeRevoked || (tokens && tokens.length > 0)) && (
+                <label className="flex items-center gap-2.5 mb-4 w-fit cursor-pointer">
+                    <Switch checked={includeRevoked} onCheckedChange={setIncludeRevoked} />
+                    <span className="text-sm text-muted-foreground">Show revoked tokens</span>
+                </label>
+            )}
 
             <div className="border border-border rounded-md overflow-hidden mb-6 divide-y divide-border">
                 {isLoading &&
@@ -278,12 +281,9 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
                     ))}
             </div>
 
-            <Alert variant="warning">
-                <AlertCircle />
-                <AlertDescription className="text-xs leading-relaxed">
-                    Treat tokens like passwords. Do not share them or include them in version-controlled code.
-                </AlertDescription>
-            </Alert>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+                Treat tokens like passwords. Do not share them or include them in version-controlled code.
+            </p>
 
             <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
                 <AlertDialogContent>

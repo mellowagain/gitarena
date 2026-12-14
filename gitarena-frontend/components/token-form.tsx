@@ -176,6 +176,7 @@ function ScopeTargetPicker({ owner, scopeOrgs, scopeRepos, onScopeOrgsChange, on
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
                     placeholder={showingOrgs ? "Filter organizations…" : "Filter repositories…"}
+                    aria-label={showingOrgs ? "Filter organizations" : "Filter repositories"}
                     className="flex-1 min-w-0 bg-transparent text-xs focus:outline-none placeholder:text-muted-foreground"
                 />
             </div>
@@ -351,9 +352,11 @@ export function TokenForm({ owner, token, onCancel, onCreated, onUpdated }: Toke
 
             {!token && availableTypes.length > 1 && (
                 <div>
-                    <Label className="mb-1.5">Type</Label>
+                    <Label htmlFor="token-type" className="mb-1.5">
+                        Type
+                    </Label>
                     <Select value={tokenType} onValueChange={(value) => handleTypeChange(value as TokenType)}>
-                        <SelectTrigger className="w-full bg-card">
+                        <SelectTrigger id="token-type" className="w-full bg-card">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -369,10 +372,12 @@ export function TokenForm({ owner, token, onCancel, onCreated, onUpdated }: Toke
 
             {!token && (
                 <div>
-                    <Label className="mb-1.5">Expiration</Label>
+                    <Label htmlFor="token-expiration" className="mb-1.5">
+                        Expiration
+                    </Label>
                     <div className="flex gap-3">
                         <Select value={expiryPreset} onValueChange={setExpiryPreset}>
-                            <SelectTrigger className="w-48 bg-card">
+                            <SelectTrigger id="token-expiration" className="w-48 bg-card">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -401,9 +406,11 @@ export function TokenForm({ owner, token, onCancel, onCreated, onUpdated }: Toke
 
             {availableScopes.length > 1 && (
                 <div>
-                    <Label className="mb-1.5">Scope</Label>
+                    <Label htmlFor="token-scope" className="mb-1.5">
+                        Scope
+                    </Label>
                     <Select value={scope} onValueChange={(value) => setScope(value as TokenScope)}>
-                        <SelectTrigger className="w-full bg-card">
+                        <SelectTrigger id="token-scope" className="w-full bg-card">
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

@@ -287,7 +287,7 @@ export default function DashboardPage() {
                                 <AlertCircle />
                                 <AlertDescription className="block">
                                     Your email verification deadline has passed and the link in your email has expired. Please{" "}
-                                    <Link href="/settings?tab=emails" className="underline underline-offset-2 hover:opacity-80">
+                                    <Link href="/settings/emails" className="underline underline-offset-2 hover:opacity-80">
                                         resend the verification email
                                     </Link>
                                     . If you log out you will be blocked from signing back in until your email is verified.
@@ -309,7 +309,7 @@ export default function DashboardPage() {
                                     Please verify your email within{" "}
                                     <span className="font-medium">{formatDistanceToNow(verifyDeadline)}</span> to not lose access to your
                                     account.{" "}
-                                    <Link href="/settings?tab=emails" className="underline underline-offset-2 hover:opacity-80">
+                                    <Link href="/settings/emails" className="underline underline-offset-2 hover:opacity-80">
                                         Resend verification email
                                     </Link>
                                 </AlertDescription>

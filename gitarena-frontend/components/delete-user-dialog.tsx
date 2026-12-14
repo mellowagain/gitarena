@@ -17,6 +17,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
+    AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
 interface DeleteUserDialogProps {
@@ -27,9 +28,10 @@ interface DeleteUserDialogProps {
     title: string;
     description: string;
     onDeleted: () => Promise<unknown> | void;
+    trigger?: React.ReactNode;
 }
 
-export function DeleteUserDialog({ open, onOpenChange, url, username, title, description, onDeleted }: DeleteUserDialogProps) {
+export function DeleteUserDialog({ open, onOpenChange, url, username, title, description, onDeleted, trigger }: DeleteUserDialogProps) {
     const [confirmInput, setConfirmInput] = useState("");
 
     const {
@@ -60,6 +62,7 @@ export function DeleteUserDialog({ open, onOpenChange, url, username, title, des
                 }
             }}
         >
+            {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -73,7 +76,6 @@ export function DeleteUserDialog({ open, onOpenChange, url, username, title, des
                         aria-labelledby="user-delete-confirm-label"
                         value={confirmInput}
                         onChange={(e) => setConfirmInput(e.target.value)}
-                        placeholder={username}
                         className="border-destructive/40 focus-visible:ring-destructive/40"
                     />
                 </Field>

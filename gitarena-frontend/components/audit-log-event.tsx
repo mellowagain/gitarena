@@ -1,27 +1,23 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { uuidToDate } from "@/lib/utils";
 import { Shield, Key, LogIn, LogOut, Mail, User, Lock, ChevronDown, ChevronUp } from "lucide-react";
 import Link from "next/link";
 import type { EventResponse } from "@/components/activity-event";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 
-function getEventStyle(type: string): { bg: string; color: string } {
-    if (type === "auth.login") return { bg: "bg-green-500/10", color: "text-green-500" };
-    if (type === "auth.login_failed") return { bg: "bg-red-500/10", color: "text-red-500" };
-    if (type === "auth.logout") return { bg: "bg-secondary", color: "text-muted-foreground" };
-    if (type.startsWith("session.")) return { bg: "bg-amber-500/10", color: "text-amber-500" };
-    if (type.startsWith("ssh_key.") || type.startsWith("passkey.")) return { bg: "bg-blue-500/10", color: "text-blue-500" };
-    if (type.startsWith("email.")) return { bg: "bg-purple-500/10", color: "text-purple-500" };
-    if (type.startsWith("privilege.") || ["user.disabled", "user.deleted"].includes(type))
-        return { bg: "bg-red-500/10", color: "text-red-500" };
+export function getEventStyle(type: string): { bg: string; color: string } {
+    if (type === "auth.login_failed" || type.startsWith("privilege.") || ["user.disabled", "user.deleted"].includes(type)) {
+        return { bg: "bg-destructive/10", color: "text-destructive" };
+    }
     return { bg: "bg-secondary", color: "text-muted-foreground" };
 }
 
-function AuditIcon({ type, className }: { type: string; className?: string }) {
+export function AuditIcon({ type, className }: { type: string; className?: string }) {
     const cls = className ?? "h-4 w-4 text-muted-foreground";
+    if (type === "auth.logout") return <LogOut className={cls} />;
     if (type.startsWith("auth.")) return <LogIn className={cls} />;
     if (type.startsWith("session.")) return <LogOut className={cls} />;
     if (type.startsWith("ssh_key.") || type.startsWith("passkey.")) return <Key className={cls} />;
@@ -42,7 +38,7 @@ function subjectLink(event: EventResponse): ReactNode {
     );
 }
 
-function describeSecurity(event: EventResponse): ReactNode {
+export function describeSecurity(event: EventResponse): ReactNode {
     const { type, payload } = event;
     const subject = subjectLink(event);
 
@@ -149,14 +145,32 @@ interface AuditLogEventProps {
     showActor?: boolean;
 }
 
+function formatValue(value: unknown): string {
+    return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+export function auditEventIpAddress(event: EventResponse): string | null {
+    return event.ipAddress?.replace(/\/(32|128)$/, "") ?? null;
+}
+
+export function auditEventDetails(event: EventResponse): [string, string][] {
+    return [
+        ["Event", event.type],
+        ["Time", format(uuidToDate(event.id), "PPpp")],
+        ...Object.entries(event.payload).map(([key, value]): [string, string] => [key.replaceAll("_", " "), formatValue(value)]),
+        ...(event.userAgent ? [["User agent", event.userAgent] as [string, string]] : []),
+        ...(event.traceId ? [["Trace", event.traceId] as [string, string]] : []),
+    ];
+}
+
 export function AuditLogEvent({ event, showActor = false }: AuditLogEventProps) {
     const [expanded, setExpanded] = useState(false);
     const date = uuidToDate(event.id);
     const timeAgo = formatDistanceToNow(date, { addSuffix: true });
     const description = describeSecurity(event);
-    const hasPayload = Object.keys(event.payload).length > 0;
-    const hasExpandable = hasPayload || !!event.userAgent || !!event.traceId;
     const { bg, color } = getEventStyle(event.type);
+    const ipAddress = auditEventIpAddress(event);
+    const details = auditEventDetails(event);
 
     return (
         <Collapsible open={expanded} onOpenChange={setExpanded}>
@@ -170,28 +184,28 @@ export function AuditLogEvent({ event, showActor = false }: AuditLogEventProps) 
                             {showActor && <span className="text-muted-foreground font-normal">{event.actorUsername ?? "anonymous"}: </span>}
                             {description}
                         </span>
-                        <span className="text-xs text-muted-foreground shrink-0 mt-0.5">{timeAgo}</span>
+                        <time dateTime={date.toISOString()} className="text-xs text-muted-foreground shrink-0 mt-0.5">
+                            {timeAgo}
+                        </time>
                     </div>
-                    <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-                        <code className="text-[11px] bg-secondary px-1.5 py-0.5 rounded font-mono text-muted-foreground">{event.type}</code>
-                        {event.ipAddress && <span className="text-xs text-muted-foreground font-mono">{event.ipAddress}</span>}
-                        {hasExpandable && (
-                            <CollapsibleTrigger className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors ml-auto">
-                                {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                                {expanded ? "Hide details" : "Details"}
-                            </CollapsibleTrigger>
-                        )}
+                    <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        {ipAddress && <span className="text-xs text-muted-foreground font-mono">{ipAddress}</span>}
+                        <CollapsibleTrigger className="flex items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground transition-colors ml-auto">
+                            {expanded ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                            {expanded ? "Hide details" : "Details"}
+                        </CollapsibleTrigger>
                     </div>
                 </div>
             </div>
-            <CollapsibleContent className="px-4 pb-3.5 pl-[60px] space-y-2">
-                {event.traceId && <p className="text-xs text-muted-foreground font-mono">trace: {event.traceId}</p>}
-                {event.userAgent && <p className="text-xs text-muted-foreground font-mono break-all">{event.userAgent}</p>}
-                {hasPayload && (
-                    <pre className="text-xs font-mono bg-secondary/50 rounded p-2 overflow-x-auto whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
-                        {JSON.stringify(event.payload, null, 2)}
-                    </pre>
-                )}
+            <CollapsibleContent className="px-4 pb-3.5 pl-[60px]">
+                <dl className="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-xs">
+                    {details.map(([key, value]) => (
+                        <div key={key} className="contents">
+                            <dt className="text-muted-foreground first-letter:uppercase">{key}</dt>
+                            <dd className="font-mono break-all">{value}</dd>
+                        </div>
+                    ))}
+                </dl>
             </CollapsibleContent>
         </Collapsible>
     );
