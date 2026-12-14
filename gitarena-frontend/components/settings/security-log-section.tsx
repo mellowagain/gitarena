@@ -38,18 +38,21 @@ export function SecurityLogSection() {
     const [type, setType] = useState(ALL);
     const { selectedId, detailOpen, select, back } = useSplitSelection();
 
-    const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<EventResponse[]>((index, previous) => {
-        if (previous && previous.length < PAGE_SIZE) {
-            return null;
-        }
+    const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<EventResponse[]>(
+        (index, previous) => {
+            if (previous && previous.length < PAGE_SIZE) {
+                return null;
+            }
 
-        const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(index * PAGE_SIZE) });
-        if (type !== ALL) {
-            params.set("type", type);
-        }
+            const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(index * PAGE_SIZE) });
+            if (type !== ALL) {
+                params.set("type", type);
+            }
 
-        return `${SECURITY_LOG_KEY}?${params}`;
-    });
+            return `${SECURITY_LOG_KEY}?${params}`;
+        },
+        { revalidateAll: true }
+    );
 
     const events = data?.flat() ?? [];
     const hasMore = data !== undefined && data.at(-1)?.length === PAGE_SIZE;
@@ -96,9 +99,7 @@ export function SecurityLogSection() {
                             <span className="flex items-start gap-3">
                                 <AuditIcon type={event.type} className={cn("mt-0.5 size-4 shrink-0", getEventStyle(event.type).color)} />
                                 <span className="min-w-0">
-                                    <span className="block truncate text-sm font-medium [&_a]:pointer-events-none">
-                                        {describeSecurity(event)}
-                                    </span>
+                                    <span className="block truncate text-sm font-medium">{describeSecurity(event, { link: false })}</span>
                                     <span className="block text-xs text-muted-foreground">
                                         {[auditEventIpAddress(event), formatDistanceToNow(uuidToDate(event.id), { addSuffix: true })]
                                             .filter(Boolean)

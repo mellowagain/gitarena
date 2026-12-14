@@ -230,12 +230,10 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
 
             {created && <SecretPanel result={created} onDismiss={() => setCreated(null)} />}
 
-            {(includeRevoked || (tokens && tokens.length > 0)) && (
-                <label className="flex items-center gap-2.5 mb-4 w-fit cursor-pointer">
-                    <Switch checked={includeRevoked} onCheckedChange={setIncludeRevoked} />
-                    <span className="text-sm text-muted-foreground">Show revoked tokens</span>
-                </label>
-            )}
+            <label className="flex items-center gap-2.5 mb-4 w-fit cursor-pointer">
+                <Switch checked={includeRevoked} onCheckedChange={setIncludeRevoked} />
+                <span className="text-sm text-muted-foreground">Show revoked tokens</span>
+            </label>
 
             <div className="border border-border rounded-md overflow-hidden mb-6 divide-y divide-border">
                 {isLoading &&

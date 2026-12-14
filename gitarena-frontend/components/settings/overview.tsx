@@ -8,7 +8,7 @@ import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
 import { WipBadge } from "@/components/wip-badge";
-import { isDiscouragedAlgorithm } from "@/lib/ssh-algorithms";
+import { isDiscouragedKey } from "@/lib/ssh-algorithms";
 import { settingsGroups, settingsSections, type SettingsGroup } from "@/lib/settings-sections";
 import { TokenResponse, tokenListKey } from "@/lib/tokens";
 import { cn, uuidToDate } from "@/lib/utils";
@@ -36,6 +36,8 @@ function plural(count: number, one: string, many: string) {
     return `${count} ${count === 1 ? one : many}`;
 }
 
+const TOKEN_PAGE_SIZE = 20;
+
 function useStatuses(): Record<string, Status> {
     const { user: me, isLoading: meLoading } = useAuth();
     const emails = useSWR<EmailResponse[]>(EMAILS_KEY);
@@ -46,7 +48,7 @@ function useStatuses(): Record<string, Status> {
     const latestEvent = useSWR<EventResponse[]>(`${SECURITY_LOG_KEY}?limit=1`);
 
     const unverified = emails.data?.filter((email) => email.verifiedAt === null).length ?? 0;
-    const discouraged = sshKeys.data?.filter((key) => isDiscouragedAlgorithm(key.algorithm)).length ?? 0;
+    const discouraged = sshKeys.data?.filter((key) => isDiscouragedKey(key.algorithm, key.pubkey)).length ?? 0;
     const activeTokens =
         tokens.data?.filter((token) => token.revokedAt === null && (token.expiresAt === null || new Date(token.expiresAt) > new Date()))
             .length ?? 0;
@@ -77,14 +79,18 @@ function useStatuses(): Record<string, Status> {
             failed: !!sshKeys.error,
         },
         tokens: {
-            text: tokens.data && (activeTokens === 0 ? "No active tokens" : plural(activeTokens, "active token", "active tokens")),
+            text:
+                tokens.data &&
+                (tokens.data.length >= TOKEN_PAGE_SIZE
+                    ? `${activeTokens}+ active tokens`
+                    : activeTokens === 0
+                      ? "No active tokens"
+                      : plural(activeTokens, "active token", "active tokens")),
             loading: tokens.isLoading || meLoading,
             failed: !!tokens.error,
         },
         "sign-in": {
-            text:
-                passkeys.data &&
-                (passkeys.data.length === 0 ? "Password only" : `Password and ${plural(passkeys.data.length, "passkey", "passkeys")}`),
+            text: passkeys.data && (passkeys.data.length === 0 ? "No passkeys" : plural(passkeys.data.length, "passkey", "passkeys")),
             loading: passkeys.isLoading,
             failed: !!passkeys.error,
         },

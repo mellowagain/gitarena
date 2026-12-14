@@ -17,6 +17,33 @@ export const sshAlgorithms: { type: string; status: SshAlgorithmStatus; advisory
     { type: "ssh-dss", status: "unsupported" },
 ];
 
-export function isDiscouragedAlgorithm(algorithm: string): boolean {
+function rsaModulusBits(keyData: string): number | null {
+    try {
+        const bytes = Uint8Array.from(atob(keyData), (char) => char.charCodeAt(0));
+        const view = new DataView(bytes.buffer);
+        let offset = 0;
+        const nextField = () => {
+            const start = offset + 4;
+            offset = start + view.getUint32(offset);
+            return bytes.subarray(start, offset);
+        };
+
+        nextField();
+        nextField();
+        const modulus = nextField();
+        const first = modulus.findIndex((byte) => byte !== 0);
+
+        return first === -1 ? 0 : (modulus.length - first) * 8 - (Math.clz32(modulus[first]) - 24);
+    } catch {
+        return null;
+    }
+}
+
+export function isDiscouragedKey(algorithm: string, keyData: string): boolean {
+    if (algorithm === "ssh-rsa") {
+        const bits = rsaModulusBits(keyData);
+        return bits !== null && bits >= 2048 && bits < 3072;
+    }
+
     return sshAlgorithms.some((entry) => entry.type === algorithm && entry.status === "discouraged");
 }

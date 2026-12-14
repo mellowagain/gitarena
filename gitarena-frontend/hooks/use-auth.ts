@@ -1,4 +1,4 @@
-import useSWR from "swr";
+import useSWR, { mutate as globalMutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { authFetcher, postJsonFetcher, postFetcher } from "@/lib/fetchers";
 
@@ -17,6 +17,10 @@ interface RegisterArgs {
     username: string;
     email: string;
     password: string;
+}
+
+function clearAccountCache() {
+    return globalMutate((key) => key !== "/api/auth/me", undefined);
 }
 
 export function useAuth() {
@@ -38,7 +42,10 @@ export function useAuth() {
         isMutating: isLoggingIn,
         error: loginError,
     } = useSWRMutation<AuthUser, Error, string, LoginArgs>("/api/auth/login", postJsonFetcher, {
-        onSuccess: (user) => mutate(user, { revalidate: false }),
+        onSuccess: (user) => {
+            void clearAccountCache();
+            void mutate(user, { revalidate: false });
+        },
     });
 
     const {
@@ -46,7 +53,10 @@ export function useAuth() {
         isMutating: isLoggingOut,
         error: logoutError,
     } = useSWRMutation("/api/auth/logout", postFetcher, {
-        onSuccess: () => mutate(null, { revalidate: false }),
+        onSuccess: () => {
+            void clearAccountCache();
+            void mutate(null, { revalidate: false });
+        },
     });
 
     return {

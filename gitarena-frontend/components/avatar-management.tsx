@@ -255,12 +255,12 @@ export function AvatarManagement({ userId, username, heading, actions }: AvatarM
         return () => {
             window.cancelAnimationFrame(frame);
             preparationIdRef.current += 1;
-
-            if (imageUrlRef.current) {
-                URL.revokeObjectURL(imageUrlRef.current);
-            }
+            setIsPreparing(false);
+            setEditorOpen(false);
+            releaseImageUrl();
+            resetEditor();
         };
-    }, [userId]);
+    }, [userId, releaseImageUrl, resetEditor]);
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.currentTarget.files?.[0];

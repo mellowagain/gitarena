@@ -60,9 +60,12 @@ function EmailDetail({ email }: { email: EmailResponse }) {
     }
 
     async function setFlag(patch: EmailPatch, message: string) {
-        await patchEmail({ id: email.id, patch });
+        const updated = await patchEmail({ id: email.id, patch });
         await mutate(EMAILS_KEY);
-        toast.success(message);
+
+        if (updated) {
+            toast.success(message);
+        }
     }
 
     return (
@@ -174,7 +177,7 @@ function AddEmailForm({ onAdded }: { onAdded: (id: string) => void }) {
     const { trigger: addEmail, isMutating: adding } = useSWRMutation(EMAILS_KEY, postJsonFetcher<{ email: string }, EmailResponse>, {
         onSuccess: (added) => {
             setValue("");
-            void mutate(EMAILS_KEY);
+            void mutate<EmailResponse[]>(EMAILS_KEY, (current) => [...(current ?? []), added]);
             onAdded(added.id);
             toast.success(`Added ${added.email}. A verification email will be sent if SMTP is configured.`);
         },

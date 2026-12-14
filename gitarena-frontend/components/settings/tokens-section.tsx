@@ -40,14 +40,14 @@ function tokenStatus(token: TokenResponse) {
 
 interface TokenDetailProps {
     token: TokenResponse;
-    listKey: string;
+    onRevoked: () => Promise<unknown>;
     secret: CreateTokenResponse | null;
     onDismissSecret: () => void;
     onEdit: () => void;
 }
 
-function TokenDetail({ token, listKey, secret, onDismissSecret, onEdit }: TokenDetailProps) {
-    const { trigger: revoke } = useSWRMutation(listKey, () => deleteFetcher(`/api/tokens/${token.id}`), {
+function TokenDetail({ token, onRevoked, secret, onDismissSecret, onEdit }: TokenDetailProps) {
+    const { trigger: revoke } = useSWRMutation(`/api/tokens/${token.id}`, deleteFetcher, {
         onError: (err: Error) => toast.error(err.message),
     });
     const status = tokenStatus(token);
@@ -75,7 +75,7 @@ function TokenDetail({ token, listKey, secret, onDismissSecret, onEdit }: TokenD
                                 triggerText="Revoke"
                                 onConfirm={async () => {
                                     await revoke();
-                                    await mutate(listKey);
+                                    await onRevoked();
                                     toast.success(`Revoked token ${token.name}`);
                                 }}
                             />
@@ -120,6 +120,7 @@ function TokensSplit({ owner }: { owner: TokenOwner }) {
     const [created, setCreated] = useState<CreateTokenResponse | null>(null);
     const listKey = tokenListKey(owner, includeRevoked);
     const { data: tokens, isLoading, error } = useSWR<TokenResponse[]>(listKey);
+    const refreshTokens = () => Promise.all([mutate(tokenListKey(owner, false)), mutate(tokenListKey(owner, true))]);
     const { selectedId, detailOpen, select, back } = useSplitSelection();
     const selected = selectedId === NEW ? undefined : (tokens?.find((token) => token.id === selectedId) ?? tokens?.[0]);
     const showForm = editing || (!isLoading && !selected);
@@ -203,12 +204,13 @@ function TokensSplit({ owner }: { owner: TokenOwner }) {
                             }}
                             onCreated={(result) => {
                                 setCreated(result);
-                                void mutate(listKey);
+                                void mutate<TokenResponse[]>(listKey, (current) => [result.token, ...(current ?? [])]);
+                                void mutate(tokenListKey(owner, !includeRevoked));
                                 pick(result.token.id);
                             }}
                             onUpdated={() => {
                                 setEditing(false);
-                                void mutate(listKey);
+                                void refreshTokens();
                                 toast.success("Token updated");
                             }}
                         />
@@ -217,7 +219,7 @@ function TokensSplit({ owner }: { owner: TokenOwner }) {
                     selected && (
                         <TokenDetail
                             token={selected}
-                            listKey={listKey}
+                            onRevoked={refreshTokens}
                             secret={created?.token.id === selected.id ? created : null}
                             onDismissSecret={() => setCreated(null)}
                             onEdit={() => setEditing(true)}

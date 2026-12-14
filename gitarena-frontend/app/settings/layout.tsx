@@ -1,10 +1,10 @@
 "use client";
 
 import { Activity, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { useParams } from "next/navigation";
 import { TopBar } from "@/components/top-bar";
 import { useAuth } from "@/hooks/use-auth";
-import { findSettingsSection } from "@/lib/settings-sections";
+import { findSettingsSection, type SettingsSlug } from "@/lib/settings-sections";
 import { cn } from "@/lib/utils";
 import { SettingsOverview } from "@/components/settings/overview";
 import { ProfileSection } from "@/components/settings/profile-section";
@@ -17,7 +17,7 @@ import { SecurityLogSection } from "@/components/settings/security-log-section";
 import { AppearanceSection } from "@/components/settings/appearance-section";
 import { DeleteAccountSection } from "@/components/settings/delete-account-section";
 
-const sectionComponents: Record<string, () => ReactNode> = {
+const sectionComponents: Record<SettingsSlug | "", () => ReactNode> = {
     "": () => <SettingsOverview />,
     profile: () => <ProfileSection />,
     emails: () => <EmailsSection />,
@@ -30,10 +30,13 @@ const sectionComponents: Record<string, () => ReactNode> = {
     "delete-account": () => <DeleteAccountSection />,
 };
 
+function hasPanel(slug: string): slug is keyof typeof sectionComponents {
+    return Object.hasOwn(sectionComponents, slug);
+}
+
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-    const pathname = usePathname();
+    const { section: slug = "" } = useParams<{ section?: string }>();
     const { user: me } = useAuth();
-    const slug = pathname.split("/")[2] ?? "";
     const section = findSettingsSection(slug);
     const parent = section?.parent ? findSettingsSection(section.parent) : undefined;
 
@@ -54,15 +57,13 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
             <TopBar breadcrumb={breadcrumb} />
 
             <main className="flex-1">
-                {visited
-                    .filter((entry) => Object.hasOwn(sectionComponents, entry))
-                    .map((entry) => (
-                        <Activity key={entry} mode={entry === slug ? "visible" : "hidden"}>
-                            <div className={cn(!findSettingsSection(entry)?.wide && "mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10")}>
-                                {sectionComponents[entry]()}
-                            </div>
-                        </Activity>
-                    ))}
+                {visited.filter(hasPanel).map((entry) => (
+                    <Activity key={entry} mode={entry === slug ? "visible" : "hidden"}>
+                        <div className={cn(!findSettingsSection(entry)?.wide && "mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 sm:py-10")}>
+                            {sectionComponents[entry]()}
+                        </div>
+                    </Activity>
+                ))}
                 {children}
             </main>
         </div>

@@ -10,7 +10,7 @@ export interface SettingsSection {
 
 export const settingsGroups: SettingsGroup[] = ["Identity", "Access", "Activity", "Preferences"];
 
-export const settingsSections: SettingsSection[] = [
+export const settingsSections = [
     {
         slug: "profile",
         title: "Profile",
@@ -66,8 +66,10 @@ export const settingsSections: SettingsSection[] = [
         wide: true,
         parent: "profile",
     },
-];
+] as const satisfies readonly SettingsSection[];
+
+export type SettingsSlug = (typeof settingsSections)[number]["slug"];
 
 export function findSettingsSection(slug: string): SettingsSection | undefined {
-    return settingsSections.find((section) => section.slug === slug);
+    return (settingsSections as readonly SettingsSection[]).find((section) => section.slug === slug);
 }

@@ -39,7 +39,7 @@ function PasskeyDetail({ passkey }: { passkey: PasskeyItem }) {
                 actions={
                     <ConfirmRemove
                         title={`Remove passkey “${passkey.name}”?`}
-                        description="You won't be able to sign in with it anymore. Your password and other passkeys keep working."
+                        description="You won't be able to sign in with it anymore. Your other sign-in methods keep working."
                         confirmLabel="Remove passkey"
                         triggerLabel={`Remove passkey ${passkey.name}`}
                         onConfirm={async () => {

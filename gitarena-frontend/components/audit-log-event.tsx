@@ -27,20 +27,26 @@ export function AuditIcon({ type, className }: { type: string; className?: strin
     return <User className={cls} />;
 }
 
-function subjectLink(event: EventResponse): ReactNode {
+function subjectLink(event: EventResponse, link: boolean): ReactNode {
     const { subjectName, subjectIdRepo, subjectNamespace } = event;
     if (!subjectName) return null;
     const href = subjectIdRepo && subjectNamespace ? `/${subjectNamespace}/${subjectName}` : `/${subjectName}`;
+    const label = subjectIdRepo && subjectNamespace ? `${subjectNamespace}/${subjectName}` : subjectName;
+
+    if (!link) {
+        return <span className="font-medium">{label}</span>;
+    }
+
     return (
         <Link href={href} className="font-medium hover:underline">
-            {subjectIdRepo && subjectNamespace ? `${subjectNamespace}/${subjectName}` : subjectName}
+            {label}
         </Link>
     );
 }
 
-export function describeSecurity(event: EventResponse): ReactNode {
+export function describeSecurity(event: EventResponse, { link = true }: { link?: boolean } = {}): ReactNode {
     const { type, payload } = event;
-    const subject = subjectLink(event);
+    const subject = subjectLink(event, link);
 
     switch (type) {
         case "auth.login":

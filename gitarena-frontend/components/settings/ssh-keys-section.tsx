@@ -7,7 +7,7 @@ import { format, formatDistanceToNow } from "date-fns";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { deleteFetcher, putJsonFetcher } from "@/lib/fetchers";
-import { NSA_ADVISORY_URL, isDiscouragedAlgorithm, sshAlgorithms, type SshAlgorithmStatus } from "@/lib/ssh-algorithms";
+import { NSA_ADVISORY_URL, isDiscouragedKey, sshAlgorithms, type SshAlgorithmStatus } from "@/lib/ssh-algorithms";
 import { uuidToDate } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -88,7 +88,7 @@ function SshKeyDetail({ sshKey }: { sshKey: SshKeyResponse }) {
         onError: (err: Error) => toast.error(err.message),
     });
     const added = uuidToDate(sshKey.id);
-    const discouraged = isDiscouragedAlgorithm(sshKey.algorithm);
+    const discouraged = isDiscouragedKey(sshKey.algorithm, sshKey.pubkey);
 
     return (
         <>
@@ -152,8 +152,8 @@ function SshKeyDetail({ sshKey }: { sshKey: SshKeyResponse }) {
 }
 
 function parsePublicKey(value: string) {
-    const [algorithm = "", , ...comment] = value.trim().split(/\s+/);
-    return { algorithm, comment: comment.join(" ") };
+    const [algorithm = "", keyData = "", ...comment] = value.trim().split(/\s+/);
+    return { algorithm, keyData, comment: comment.join(" ") };
 }
 
 function AddSshKeyForm({ onAdded }: { onAdded: (id: string) => void }) {
@@ -171,7 +171,7 @@ function AddSshKeyForm({ onAdded }: { onAdded: (id: string) => void }) {
     );
 
     const isPrivateKey = key.includes("PRIVATE KEY");
-    const { algorithm, comment } = parsePublicKey(key);
+    const { algorithm, keyData, comment } = parsePublicKey(key);
     const keyError = isPrivateKey
         ? "This is a private key. Paste the contents of the matching .pub file instead, and keep the private key to yourself."
         : serverError;
@@ -219,13 +219,13 @@ function AddSshKeyForm({ onAdded }: { onAdded: (id: string) => void }) {
                     />
                     <div id="settings-ssh-key-help" className="space-y-1">
                         {keyError && <FieldError>{keyError}</FieldError>}
-                        {!keyError && isDiscouragedAlgorithm(algorithm) && (
+                        {!keyError && isDiscouragedKey(algorithm, keyData) && (
                             <p className="text-sm text-warning">
                                 <span className="font-mono">{algorithm}</span> is accepted but discouraged. It still works for pulling and
                                 pushing.
                             </p>
                         )}
-                        {!keyError && !isDiscouragedAlgorithm(algorithm) && (
+                        {!keyError && !isDiscouragedKey(algorithm, keyData) && (
                             <FieldDescription>
                                 Usually in <code className="font-mono">~/.ssh/</code>, in a file ending in{" "}
                                 <code className="font-mono">.pub</code>.
@@ -287,7 +287,7 @@ export function SshKeysSection() {
                         <SplitItem key={sshKey.id} selected={sshKey.id === selectedKey?.id} onSelect={() => select(sshKey.id)}>
                             <span className="flex items-center justify-between gap-2">
                                 <span className="truncate text-sm font-medium">{sshKey.title}</span>
-                                {isDiscouragedAlgorithm(sshKey.algorithm) && (
+                                {isDiscouragedKey(sshKey.algorithm, sshKey.pubkey) && (
                                     <span className="shrink-0 text-xs text-warning">Discouraged</span>
                                 )}
                             </span>
