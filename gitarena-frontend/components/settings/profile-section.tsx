@@ -14,69 +14,69 @@ import type { ProfileResponse } from "@/components/settings/api";
 import { GroupTabs } from "@/components/settings/group-tabs";
 
 export function ProfileSection() {
-    const { user: me, isLoading } = useAuth();
-    const { data: profile, isLoading: profileLoading } = useSWR<ProfileResponse>(me ? `/api/users/${me.username}` : null);
+	const { user: me, isLoading } = useAuth();
+	const { data: profile, isLoading: profileLoading } = useSWR<ProfileResponse>(me ? `/api/users/${me.username}` : null);
 
-    return (
-        <div className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-6xl border-border px-4 pb-10 pt-6 sm:px-6 lg:border-x">
-            <BackLink href="/settings" className="lg:hidden">
-                All settings
-            </BackLink>
-            <h1 className="sr-only">Profile</h1>
-            <GroupTabs slug="profile" compact className="sm:w-fit" />
+	return (
+		<div className="mx-auto min-h-[calc(100dvh-3.5rem)] max-w-6xl border-border px-4 pb-10 pt-6 sm:px-6 lg:border-x">
+			<BackLink href="/settings" className="lg:hidden">
+				All settings
+			</BackLink>
+			<h1 className="sr-only">Profile</h1>
+			<GroupTabs slug="profile" compact className="sm:w-fit" />
 
-            <div className="mt-8">
-                {isLoading || !me ? (
-                    <div className="flex items-center gap-8">
-                        <Skeleton className="size-24 rounded-full sm:size-32" />
-                        <div className="space-y-3">
-                            <Skeleton className="h-8 w-40" />
-                            <Skeleton className="h-4 w-56" />
-                        </div>
-                    </div>
-                ) : (
-                    <AvatarManagement
-                        userId={me.id}
-                        username={me.username}
-                        heading={
-                            <div>
-                                <p className="text-3xl font-semibold tracking-tight">{me.username}</p>
-                                <div className="mt-1 text-sm text-muted-foreground">
-                                    Joined {format(uuidToDate(me.id), "MMMM yyyy")}
-                                    {profileLoading ? (
-                                        <Skeleton className="ml-2 inline-block h-3.5 w-24 align-middle" />
-                                    ) : (
-                                        profile &&
-                                        ` · ${profile.repos.length} ${profile.repos.length === 1 ? "repository" : "repositories"}`
-                                    )}
-                                </div>
-                            </div>
-                        }
-                        actions={
-                            <Button variant="outline" size="sm" asChild>
-                                <Link href={`/${me.username}`}>View profile</Link>
-                            </Button>
-                        }
-                    />
-                )}
-            </div>
+			<div className="mt-8">
+				{isLoading || !me ? (
+					<div className="flex items-center gap-8">
+						<Skeleton className="size-24 rounded-full sm:size-32" />
+						<div className="space-y-3">
+							<Skeleton className="h-8 w-40" />
+							<Skeleton className="h-4 w-56" />
+						</div>
+					</div>
+				) : (
+					<AvatarManagement
+						userId={me.id}
+						username={me.username}
+						heading={
+							<div>
+								<p className="text-3xl font-semibold tracking-tight">{me.username}</p>
+								<div className="mt-1 text-sm text-muted-foreground">
+									Joined {format(uuidToDate(me.id), "MMMM yyyy")}
+									{profileLoading ? (
+										<Skeleton className="ml-2 inline-block h-3.5 w-24 align-middle" />
+									) : (
+										profile &&
+										` · ${profile.repos.length} ${profile.repos.length === 1 ? "repository" : "repositories"}`
+									)}
+								</div>
+							</div>
+						}
+						actions={
+							<Button variant="outline" size="sm" asChild>
+								<Link href={`/${me.username}`}>View profile</Link>
+							</Button>
+						}
+					/>
+				)}
+			</div>
 
-            <div className="mt-10 border-b border-border">
-                <InfoRow label="Username" note="Changing it is coming soon">
-                    {me ? me.username : <Skeleton className="h-4 w-24" />}
-                </InfoRow>
-                <InfoRow label="Bio and links">
-                    <span className="text-muted-foreground">Bio, website and location are coming soon.</span>
-                </InfoRow>
-                <InfoRow label="Account">
-                    <Button variant="outline" size="sm" asChild>
-                        <Link href="/settings/delete-account">
-                            <Trash2 className="text-destructive" />
-                            Delete account…
-                        </Link>
-                    </Button>
-                </InfoRow>
-            </div>
-        </div>
-    );
+			<div className="mt-10 border-b border-border">
+				<InfoRow label="Username" note="Changing it is coming soon">
+					{me ? me.username : <Skeleton className="h-4 w-24" />}
+				</InfoRow>
+				<InfoRow label="Bio and links">
+					<span className="text-muted-foreground">Bio, website and location are coming soon.</span>
+				</InfoRow>
+				<InfoRow label="Account">
+					<Button variant="outline" size="sm" asChild>
+						<Link href="/settings/delete-account">
+							<Trash2 className="text-destructive" />
+							Delete account…
+						</Link>
+					</Button>
+				</InfoRow>
+			</div>
+		</div>
+	);
 }

@@ -15,24 +15,24 @@ import DeviceDetector from "device-detector-js";
 import useSWR from "swr";
 import { formatDistanceToNow } from "date-fns";
 import {
-    Tag,
-    GitCommit,
-    Download,
-    Code,
-    AlertCircle,
-    GitMerge,
-    Settings,
-    Package,
-    Plus,
-    Calendar,
-    FileArchive,
-    Monitor,
-    Apple,
-    Smartphone,
-    HelpCircle,
-    Pencil,
-    Copy,
-    Check,
+	Tag,
+	GitCommit,
+	Download,
+	Code,
+	AlertCircle,
+	GitMerge,
+	Settings,
+	Package,
+	Plus,
+	Calendar,
+	FileArchive,
+	Monitor,
+	Apple,
+	Smartphone,
+	HelpCircle,
+	Pencil,
+	Copy,
+	Check,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -43,66 +43,66 @@ import { toast } from "sonner";
 
 type OS = "linux" | "windows" | "macos" | "freebsd" | "openbsd" | "netbsd" | "android" | "ios" | "unknown";
 type Arch =
-    | "x86_64"
-    | "i686"
-    | "aarch64"
-    | "armv7"
-    | "armv6"
-    | "riscv64"
-    | "loongarch64"
-    | "powerpc64"
-    | "s390x"
-    | "wasm32"
-    | "universal"
-    | "unknown";
+	| "x86_64"
+	| "i686"
+	| "aarch64"
+	| "armv7"
+	| "armv6"
+	| "riscv64"
+	| "loongarch64"
+	| "powerpc64"
+	| "s390x"
+	| "wasm32"
+	| "universal"
+	| "unknown";
 type Libc = "gnu" | "musl" | "msvc" | "mingw" | "bionic" | "unknown";
 type AssetKind = "binary" | "installer" | "library" | "source" | "sbom" | "other";
 
 interface Asset {
-    id: string;
-    name: string;
-    size: number;
-    hash: string;
-    available: boolean;
-    downloads: number;
-    os: OS | null;
-    arch: Arch | null;
-    libc: Libc | null;
-    kind: AssetKind | null;
+	id: string;
+	name: string;
+	size: number;
+	hash: string;
+	available: boolean;
+	downloads: number;
+	os: OS | null;
+	arch: Arch | null;
+	libc: Libc | null;
+	kind: AssetKind | null;
 }
 
 interface Release {
-    id: string;
-    tag: string;
-    title: string;
-    description: string | null;
-    preRelease: boolean;
-    latest: boolean;
-    author: string;
-    commit: string | null;
-    commitMessage: string | null;
-    assets: Asset[];
+	id: string;
+	tag: string;
+	title: string;
+	description: string | null;
+	preRelease: boolean;
+	latest: boolean;
+	author: string;
+	commit: string | null;
+	commitMessage: string | null;
+	assets: Asset[];
 }
 
 interface PermissionsResponse {
-    permissions: {
-        view: boolean;
-        push: boolean;
-        manageIssues: boolean;
-        admin: boolean;
-    };
+	permissions: {
+		view: boolean;
+		push: boolean;
+		manageIssues: boolean;
+		admin: boolean;
+	};
 }
 
 const OS_LABEL: Record<OS, string> = {
-    linux: "Linux",
-    windows: "Windows",
-    macos: "macOS",
-    freebsd: "FreeBSD",
-    openbsd: "OpenBSD",
-    netbsd: "NetBSD",
-    android: "Android",
-    ios: "iOS",
-    unknown: "Unknown",
+	linux: "Linux",
+	windows: "Windows",
+	macos: "macOS",
+	freebsd: "FreeBSD",
+	openbsd: "OpenBSD",
+	netbsd: "NetBSD",
+	android: "Android",
+	ios: "iOS",
+	unknown: "Unknown",
 };
 
 const OS_ORDER: OS[] = ["linux", "windows", "macos", "freebsd", "openbsd", "netbsd", "android", "ios", "unknown"];
@@ -110,462 +110,462 @@ const OS_ORDER: OS[] = ["linux", "windows", "macos", "freebsd", "openbsd", "netb
 const KIND_ORDER: AssetKind[] = ["binary", "installer", "library", "source", "sbom", "other"];
 
 const KIND_ICON: Record<AssetKind, typeof FileArchive> = {
-    binary: FileArchive,
-    installer: Package,
-    library: FileArchive,
-    source: Code,
-    sbom: FileArchive,
-    other: FileArchive,
+	binary: FileArchive,
+	installer: Package,
+	library: FileArchive,
+	source: Code,
+	sbom: FileArchive,
+	other: FileArchive,
 };
 
 const KIND_LABEL: Record<AssetKind, string> = {
-    binary: "Binary",
-    installer: "Installer",
-    library: "Library",
-    source: "Source",
-    sbom: "SBOM",
-    other: "Other",
+	binary: "Binary",
+	installer: "Installer",
+	library: "Library",
+	source: "Source",
+	sbom: "SBOM",
+	other: "Other",
 };
 
 const deviceDetector = new DeviceDetector();
 
 function detectCurrentOs(): OS | null {
-    if (typeof navigator === "undefined") {
-        return null;
-    }
-    try {
-        const result = deviceDetector.parse(navigator.userAgent);
-        const name = (result.os?.name ?? "").toLowerCase();
-        if (name.includes("windows")) {
-            return "windows";
-        }
-        if (name.includes("mac") || name.includes("ios")) {
-            return name.includes("ios") ? "ios" : "macos";
-        }
-        if (name.includes("android")) {
-            return "android";
-        }
-        if (name.includes("freebsd")) {
-            return "freebsd";
-        }
-        if (name.includes("openbsd")) {
-            return "openbsd";
-        }
-        if (name.includes("netbsd")) {
-            return "netbsd";
-        }
-        if (name.includes("linux") || name.includes("gnu")) {
-            return "linux";
-        }
-    } catch {
-        // ignore
-    }
-    return null;
+	if (typeof navigator === "undefined") {
+		return null;
+	}
+	try {
+		const result = deviceDetector.parse(navigator.userAgent);
+		const name = (result.os?.name ?? "").toLowerCase();
+		if (name.includes("windows")) {
+			return "windows";
+		}
+		if (name.includes("mac") || name.includes("ios")) {
+			return name.includes("ios") ? "ios" : "macos";
+		}
+		if (name.includes("android")) {
+			return "android";
+		}
+		if (name.includes("freebsd")) {
+			return "freebsd";
+		}
+		if (name.includes("openbsd")) {
+			return "openbsd";
+		}
+		if (name.includes("netbsd")) {
+			return "netbsd";
+		}
+		if (name.includes("linux") || name.includes("gnu")) {
+			return "linux";
+		}
+	} catch {
+		// ignore
+	}
+	return null;
 }
 
 function formatBytes(bytes: number): string {
-    if (bytes < 1024) {
-        return `${bytes} B`;
-    }
-    if (bytes < 1024 * 1024) {
-        return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-    if (bytes < 1024 * 1024 * 1024) {
-        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-    }
-    return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+	if (bytes < 1024) {
+		return `${bytes} B`;
+	}
+	if (bytes < 1024 * 1024) {
+		return `${(bytes / 1024).toFixed(1)} KB`;
+	}
+	if (bytes < 1024 * 1024 * 1024) {
+		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+	}
+	return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
 }
 
 function OsIcon({ os, className }: { os: OS; className?: string }) {
-    const cls = className ?? "h-3.5 w-3.5";
-    if (os === "linux" || os === "freebsd" || os === "openbsd" || os === "netbsd") {
-        return <Monitor className={cls} />;
-    }
-    if (os === "windows") {
-        return <Monitor className={cls} />;
-    }
-    if (os === "macos" || os === "ios") {
-        return <Apple className={cls} />;
-    }
-    if (os === "android") {
-        return <Smartphone className={cls} />;
-    }
-    return <HelpCircle className={cls} />;
+	const cls = className ?? "h-3.5 w-3.5";
+	if (os === "linux" || os === "freebsd" || os === "openbsd" || os === "netbsd") {
+		return <Monitor className={cls} />;
+	}
+	if (os === "windows") {
+		return <Monitor className={cls} />;
+	}
+	if (os === "macos" || os === "ios") {
+		return <Apple className={cls} />;
+	}
+	if (os === "android") {
+		return <Smartphone className={cls} />;
+	}
+	return <HelpCircle className={cls} />;
 }
 
 function AssetRow({ asset, user, repo, releaseId }: { asset: Asset; user: string; repo: string; releaseId: string }) {
-    const [copied, setCopied] = useState(false);
-    const KindIcon = asset.kind ? KIND_ICON[asset.kind] : FileArchive;
+	const [copied, setCopied] = useState(false);
+	const KindIcon = asset.kind ? KIND_ICON[asset.kind] : FileArchive;
 
-    async function copyHash(e: React.MouseEvent) {
-        e.preventDefault();
-        try {
-            await navigator.clipboard.writeText(asset.hash);
-        } catch {
-            toast.error("Failed to copy hash");
-            return;
-        }
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2000);
-    }
+	async function copyHash(e: React.MouseEvent) {
+		e.preventDefault();
+		try {
+			await navigator.clipboard.writeText(asset.hash);
+		} catch {
+			toast.error("Failed to copy hash");
+			return;
+		}
+		setCopied(true);
+		setTimeout(() => setCopied(false), 2000);
+	}
 
-    return (
-        <div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent/40 transition-colors group">
-            <KindIcon className="h-4 w-4 text-muted-foreground shrink-0 self-start mt-0.5" />
-            <div className="flex-1 min-w-0">
-                <a
-                    href={`/api/repos/${user}/${repo}/releases/${releaseId}/assets/${asset.id}/download`}
-                    className="text-sm font-mono text-foreground/90 truncate block hover:underline underline-offset-2"
-                >
-                    {asset.name}
-                </a>
-                {asset.hash && (
-                    <button
-                        onClick={copyHash}
-                        title={copied ? "Copied!" : "Click to copy SHA-256"}
-                        className="flex items-center gap-1 text-xs font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-0.5 max-w-full"
-                    >
-                        <span className="truncate">sha256:{asset.hash}</span>
-                        {copied ? (
-                            <Check className="h-3 w-3 text-green-500 shrink-0" />
-                        ) : (
-                            <Copy className="h-3 w-3 shrink-0 opacity-0 group-hover:opacity-100" />
-                        )}
-                    </button>
-                )}
-            </div>
-            <div className="flex items-center gap-1 shrink-0">
-                {asset.arch && asset.arch !== "unknown" && (
-                    <Badge variant="outline" className="px-1.5 font-mono text-muted-foreground bg-secondary">
-                        {asset.arch}
-                    </Badge>
-                )}
-                {asset.libc && asset.libc !== "unknown" && (
-                    <Badge variant="outline" className="px-1.5 font-mono text-muted-foreground bg-secondary">
-                        {asset.libc}
-                    </Badge>
-                )}
-            </div>
-            <span className="text-xs text-muted-foreground shrink-0 w-14 text-right">{formatBytes(asset.size)}</span>
-            <span className="text-xs text-muted-foreground shrink-0 w-16 text-right">{asset.downloads.toLocaleString()} dl</span>
-            <a
-                href={`/api/repos/${user}/${repo}/releases/${releaseId}/assets/${asset.id}/download`}
-                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors opacity-0 group-hover:opacity-100"
-            >
-                <Download className="h-4 w-4" />
-            </a>
-        </div>
-    );
+	return (
+		<div className="flex items-center gap-3 px-3 py-2 rounded-md hover:bg-accent/40 transition-colors group">
+			<KindIcon className="h-4 w-4 text-muted-foreground shrink-0 self-start mt-0.5" />
+			<div className="flex-1 min-w-0">
+				<a
+					href={`/api/repos/${user}/${repo}/releases/${releaseId}/assets/${asset.id}/download`}
+					className="text-sm font-mono text-foreground/90 truncate block hover:underline underline-offset-2"
+				>
+					{asset.name}
+				</a>
+				{asset.hash && (
+					<button
+						onClick={copyHash}
+						title={copied ? "Copied!" : "Click to copy SHA-256"}
+						className="flex items-center gap-1 text-xs font-mono text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-0.5 max-w-full"
+					>
+						<span className="truncate">sha256:{asset.hash}</span>
+						{copied ? (
+							<Check className="h-3 w-3 text-green-500 shrink-0" />
+						) : (
+							<Copy className="h-3 w-3 shrink-0 opacity-0 group-hover:opacity-100" />
+						)}
+					</button>
+				)}
+			</div>
+			<div className="flex items-center gap-1 shrink-0">
+				{asset.arch && asset.arch !== "unknown" && (
+					<Badge variant="outline" className="px-1.5 font-mono text-muted-foreground bg-secondary">
+						{asset.arch}
+					</Badge>
+				)}
+				{asset.libc && asset.libc !== "unknown" && (
+					<Badge variant="outline" className="px-1.5 font-mono text-muted-foreground bg-secondary">
+						{asset.libc}
+					</Badge>
+				)}
+			</div>
+			<span className="text-xs text-muted-foreground shrink-0 w-14 text-right">{formatBytes(asset.size)}</span>
+			<span className="text-xs text-muted-foreground shrink-0 w-16 text-right">{asset.downloads.toLocaleString()} dl</span>
+			<a
+				href={`/api/repos/${user}/${repo}/releases/${releaseId}/assets/${asset.id}/download`}
+				className="shrink-0 text-muted-foreground hover:text-foreground transition-colors opacity-0 group-hover:opacity-100"
+			>
+				<Download className="h-4 w-4" />
+			</a>
+		</div>
+	);
 }
 
 function ReleaseCard({ release, user, repo, canPush }: { release: Release; user: string; repo: string; canPush: boolean }) {
-    const [openSections, setOpenSections] = useState<string[]>(release.latest ? ["notes", "assets"] : []);
+	const [openSections, setOpenSections] = useState<string[]>(release.latest ? ["notes", "assets"] : []);
 
-    const { data: authorData } = useSWR<{ id: string; username: string }>(`/api/users/by-id/${release.author}`, jsonFetcher);
+	const { data: authorData } = useSWR<{ id: string; username: string }>(`/api/users/by-id/${release.author}`, jsonFetcher);
 
-    const totalDownloads = release.assets.reduce((s, a) => s + a.downloads, 0);
-    const osAssets = release.assets.filter((a) => a.os !== null);
-    const genericAssets = release.assets.filter((a) => a.os === null);
+	const totalDownloads = release.assets.reduce((s, a) => s + a.downloads, 0);
+	const osAssets = release.assets.filter((a) => a.os !== null);
+	const genericAssets = release.assets.filter((a) => a.os === null);
 
-    const userOs = detectCurrentOs();
-    const sortedOsOrder = userOs ? [userOs, ...OS_ORDER.filter((o) => o !== userOs)] : OS_ORDER;
+	const userOs = detectCurrentOs();
+	const sortedOsOrder = userOs ? [userOs, ...OS_ORDER.filter((o) => o !== userOs)] : OS_ORDER;
 
-    return (
-        <div
-            className={`border rounded-lg overflow-hidden transition-colors ${
-                release.latest ? "border-primary/40 bg-primary/[0.02]" : "border-border bg-card"
-            }`}
-        >
-            {/* Header */}
-            <div className="px-5 py-4 flex items-start gap-4">
-                <div
-                    className={`mt-0.5 shrink-0 h-9 w-9 rounded-lg flex items-center justify-center ${
-                        release.preRelease ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-primary"
-                    }`}
-                >
-                    <Package className="h-4.5 w-4.5" />
-                </div>
+	return (
+		<div
+			className={`border rounded-lg overflow-hidden transition-colors ${
+				release.latest ? "border-primary/40 bg-primary/[0.02]" : "border-border bg-card"
+			}`}
+		>
+			{/* Header */}
+			<div className="px-5 py-4 flex items-start gap-4">
+				<div
+					className={`mt-0.5 shrink-0 h-9 w-9 rounded-lg flex items-center justify-center ${
+						release.preRelease ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-primary"
+					}`}
+				>
+					<Package className="h-4.5 w-4.5" />
+				</div>
 
-                <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                        {canPush ? (
-                            <Link
-                                href={`/${user}/${repo}/releases/${release.id}`}
-                                className="font-semibold text-lg hover:underline underline-offset-2"
-                            >
-                                {release.title}
-                            </Link>
-                        ) : (
-                            <span className="font-semibold text-lg">{release.title}</span>
-                        )}
-                        {release.latest && (
-                            <Badge
-                                variant="outline"
-                                className="px-1.5 font-semibold uppercase tracking-wider rounded-full bg-primary/10 text-primary border-primary/20"
-                            >
-                                Latest
-                            </Badge>
-                        )}
-                        {release.preRelease && (
-                            <Badge variant="warning" className="px-1.5 font-semibold uppercase tracking-wider rounded-full">
-                                Pre-release
-                            </Badge>
-                        )}
-                    </div>
-                    <div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
-                        <Link
-                            href={`/${user}/${repo}/tags`}
-                            className="flex items-center gap-1 hover:text-foreground transition-colors font-mono"
-                        >
-                            <Tag className="h-4 w-4" />
-                            {release.tag}
-                        </Link>
-                        {release.commit && (
-                            <Link
-                                href={`/${user}/${repo}/commit/${release.commit}`}
-                                className="flex items-center gap-1 hover:text-foreground transition-colors font-mono"
-                            >
-                                <GitCommit className="h-4 w-4" />
-                                {release.commit.slice(0, 7)}
-                            </Link>
-                        )}
-                        <span className="flex items-center gap-1">
-                            <Calendar className="h-4 w-4" />
-                            {formatDistanceToNow(uuidToDate(release.id), { addSuffix: true })}
-                        </span>
-                        {authorData ? (
-                            <span className="flex items-center gap-1.5">
-                                <UserAvatar userId={authorData.id} username={authorData.username} size="sm" />
-                                {authorData.username}
-                            </span>
-                        ) : (
-                            <Skeleton className="h-4 w-16" />
-                        )}
-                        {totalDownloads > 0 && (
-                            <span className="flex items-center gap-1">
-                                <Download className="h-4 w-4" />
-                                {totalDownloads.toLocaleString()} downloads
-                            </span>
-                        )}
-                    </div>
-                </div>
+				<div className="flex-1 min-w-0">
+					<div className="flex items-center gap-2 flex-wrap mb-1">
+						{canPush ? (
+							<Link
+								href={`/${user}/${repo}/releases/${release.id}`}
+								className="font-semibold text-lg hover:underline underline-offset-2"
+							>
+								{release.title}
+							</Link>
+						) : (
+							<span className="font-semibold text-lg">{release.title}</span>
+						)}
+						{release.latest && (
+							<Badge
+								variant="outline"
+								className="px-1.5 font-semibold uppercase tracking-wider rounded-full bg-primary/10 text-primary border-primary/20"
+							>
+								Latest
+							</Badge>
+						)}
+						{release.preRelease && (
+							<Badge variant="warning" className="px-1.5 font-semibold uppercase tracking-wider rounded-full">
+								Pre-release
+							</Badge>
+						)}
+					</div>
+					<div className="flex items-center gap-3 text-sm text-muted-foreground flex-wrap">
+						<Link
+							href={`/${user}/${repo}/tags`}
+							className="flex items-center gap-1 hover:text-foreground transition-colors font-mono"
+						>
+							<Tag className="h-4 w-4" />
+							{release.tag}
+						</Link>
+						{release.commit && (
+							<Link
+								href={`/${user}/${repo}/commit/${release.commit}`}
+								className="flex items-center gap-1 hover:text-foreground transition-colors font-mono"
+							>
+								<GitCommit className="h-4 w-4" />
+								{release.commit.slice(0, 7)}
+							</Link>
+						)}
+						<span className="flex items-center gap-1">
+							<Calendar className="h-4 w-4" />
+							{formatDistanceToNow(uuidToDate(release.id), { addSuffix: true })}
+						</span>
+						{authorData ? (
+							<span className="flex items-center gap-1.5">
+								<UserAvatar userId={authorData.id} username={authorData.username} size="sm" />
+								{authorData.username}
+							</span>
+						) : (
+							<Skeleton className="h-4 w-16" />
+						)}
+						{totalDownloads > 0 && (
+							<span className="flex items-center gap-1">
+								<Download className="h-4 w-4" />
+								{totalDownloads.toLocaleString()} downloads
+							</span>
+						)}
+					</div>
+				</div>
 
-                {canPush && (
-                    <Link
-                        href={`/${user}/${repo}/releases/${release.id}`}
-                        className="shrink-0 mt-1 p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-md transition-colors"
-                        title="Edit release"
-                    >
-                        <Pencil className="h-4 w-4" />
-                    </Link>
-                )}
-            </div>
+				{canPush && (
+					<Link
+						href={`/${user}/${repo}/releases/${release.id}`}
+						className="shrink-0 mt-1 p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent/50 rounded-md transition-colors"
+						title="Edit release"
+					>
+						<Pencil className="h-4 w-4" />
+					</Link>
+				)}
+			</div>
 
-            <Accordion type="multiple" value={openSections} onValueChange={setOpenSections}>
-                {/* Release notes */}
-                {release.description && (
-                    <AccordionItem value="notes" className="border-b-0 border-t border-border/60">
-                        <AccordionTrigger className="px-5 py-3 items-center rounded-none text-muted-foreground hover:text-foreground hover:bg-accent/30">
-                            <span>Release notes</span>
-                        </AccordionTrigger>
-                        <AccordionContent className="px-5 pb-4">
-                            <MarkdownRenderer content={release.description} user={user} repo={repo} className="text-sm leading-relaxed" />
-                        </AccordionContent>
-                    </AccordionItem>
-                )}
+			<Accordion type="multiple" value={openSections} onValueChange={setOpenSections}>
+				{/* Release notes */}
+				{release.description && (
+					<AccordionItem value="notes" className="border-b-0 border-t border-border/60">
+						<AccordionTrigger className="px-5 py-3 items-center rounded-none text-muted-foreground hover:text-foreground hover:bg-accent/30">
+							<span>Release notes</span>
+						</AccordionTrigger>
+						<AccordionContent className="px-5 pb-4">
+							<MarkdownRenderer content={release.description} user={user} repo={repo} className="text-sm leading-relaxed" />
+						</AccordionContent>
+					</AccordionItem>
+				)}
 
-                {/* Assets */}
-                {release.assets.length > 0 && (
-                    <AccordionItem value="assets" className="border-b-0 border-t border-border/60">
-                        <AccordionTrigger className="px-5 py-3 items-center rounded-none text-muted-foreground hover:text-foreground hover:bg-accent/30">
-                            <span className="flex items-center gap-1.5">
-                                <FileArchive className="h-4 w-4" />
-                                Assets
-                                <Badge
-                                    variant="outline"
-                                    className="ml-1 px-1.5 rounded-full text-muted-foreground bg-secondary font-normal"
-                                >
-                                    {release.assets.length}
-                                </Badge>
-                            </span>
-                        </AccordionTrigger>
+				{/* Assets */}
+				{release.assets.length > 0 && (
+					<AccordionItem value="assets" className="border-b-0 border-t border-border/60">
+						<AccordionTrigger className="px-5 py-3 items-center rounded-none text-muted-foreground hover:text-foreground hover:bg-accent/30">
+							<span className="flex items-center gap-1.5">
+								<FileArchive className="h-4 w-4" />
+								Assets
+								<Badge
+									variant="outline"
+									className="ml-1 px-1.5 rounded-full text-muted-foreground bg-secondary font-normal"
+								>
+									{release.assets.length}
+								</Badge>
+							</span>
+						</AccordionTrigger>
 
-                        <AccordionContent className="px-5 pb-4 space-y-4">
-                            {/* OS sections — flat list, user's OS first */}
-                            {sortedOsOrder
-                                .filter((os) => osAssets.some((a) => a.os === os))
-                                .map((os) => {
-                                    const byOs = osAssets.filter((a) => a.os === os);
-                                    return (
-                                        <div key={os}>
-                                            <div className="flex items-center gap-2 mb-2">
-                                                <OsIcon os={os} className="h-4 w-4 text-muted-foreground" />
-                                                <span className="text-sm font-semibold text-foreground">{OS_LABEL[os]}</span>
-                                                {os === userOs && <span className="text-xs text-muted-foreground">(your platform)</span>}
-                                                <Separator className="flex-1 bg-border/60" />
-                                            </div>
-                                            <div className="space-y-0.5 pl-1">
-                                                {byOs.map((asset) => (
-                                                    <AssetRow key={asset.id} asset={asset} user={user} repo={repo} releaseId={release.id} />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    );
-                                })}
+						<AccordionContent className="px-5 pb-4 space-y-4">
+							{/* OS sections — flat list, user's OS first */}
+							{sortedOsOrder
+								.filter((os) => osAssets.some((a) => a.os === os))
+								.map((os) => {
+									const byOs = osAssets.filter((a) => a.os === os);
+									return (
+										<div key={os}>
+											<div className="flex items-center gap-2 mb-2">
+												<OsIcon os={os} className="h-4 w-4 text-muted-foreground" />
+												<span className="text-sm font-semibold text-foreground">{OS_LABEL[os]}</span>
+												{os === userOs && <span className="text-xs text-muted-foreground">(your platform)</span>}
+												<Separator className="flex-1 bg-border/60" />
+											</div>
+											<div className="space-y-0.5 pl-1">
+												{byOs.map((asset) => (
+													<AssetRow key={asset.id} asset={asset} user={user} repo={repo} releaseId={release.id} />
+												))}
+											</div>
+										</div>
+									);
+								})}
 
-                            {/* Kind sections for assets with no OS */}
-                            {KIND_ORDER.filter((k) => genericAssets.some((a) => (a.kind ?? "other") === k)).map((kind) => {
-                                const byKind = genericAssets.filter((a) => (a.kind ?? "other") === kind);
-                                const KindIcon = KIND_ICON[kind];
-                                return (
-                                    <div key={kind}>
-                                        <div className="flex items-center gap-2 mb-2">
-                                            <KindIcon className="h-4 w-4 text-muted-foreground" />
-                                            <span className="text-sm font-semibold text-foreground">{KIND_LABEL[kind]}</span>
-                                            <Separator className="flex-1 bg-border/60" />
-                                        </div>
-                                        <div className="space-y-0.5 pl-1">
-                                            {byKind.map((asset) => (
-                                                <AssetRow key={asset.id} asset={asset} user={user} repo={repo} releaseId={release.id} />
-                                            ))}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </AccordionContent>
-                    </AccordionItem>
-                )}
-            </Accordion>
-        </div>
-    );
+							{/* Kind sections for assets with no OS */}
+							{KIND_ORDER.filter((k) => genericAssets.some((a) => (a.kind ?? "other") === k)).map((kind) => {
+								const byKind = genericAssets.filter((a) => (a.kind ?? "other") === kind);
+								const KindIcon = KIND_ICON[kind];
+								return (
+									<div key={kind}>
+										<div className="flex items-center gap-2 mb-2">
+											<KindIcon className="h-4 w-4 text-muted-foreground" />
+											<span className="text-sm font-semibold text-foreground">{KIND_LABEL[kind]}</span>
+											<Separator className="flex-1 bg-border/60" />
+										</div>
+										<div className="space-y-0.5 pl-1">
+											{byKind.map((asset) => (
+												<AssetRow key={asset.id} asset={asset} user={user} repo={repo} releaseId={release.id} />
+											))}
+										</div>
+									</div>
+								);
+							})}
+						</AccordionContent>
+					</AccordionItem>
+				)}
+			</Accordion>
+		</div>
+	);
 }
 
 function ReleaseCardSkeleton() {
-    return (
-        <div className="border border-border bg-card rounded-lg overflow-hidden">
-            <div className="px-5 py-4 flex items-start gap-4">
-                <Skeleton className="mt-0.5 shrink-0 h-9 w-9 rounded-lg" />
-                <div className="flex-1 space-y-2">
-                    <Skeleton className="h-5 w-48" />
-                    <div className="flex items-center gap-3">
-                        <Skeleton className="h-3.5 w-16" />
-                        <Skeleton className="h-3.5 w-20" />
-                        <Skeleton className="h-3.5 w-24" />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+	return (
+		<div className="border border-border bg-card rounded-lg overflow-hidden">
+			<div className="px-5 py-4 flex items-start gap-4">
+				<Skeleton className="mt-0.5 shrink-0 h-9 w-9 rounded-lg" />
+				<div className="flex-1 space-y-2">
+					<Skeleton className="h-5 w-48" />
+					<div className="flex items-center gap-3">
+						<Skeleton className="h-3.5 w-16" />
+						<Skeleton className="h-3.5 w-20" />
+						<Skeleton className="h-3.5 w-24" />
+					</div>
+				</div>
+			</div>
+		</div>
+	);
 }
 
 export default function ReleasesPage() {
-    const params = useParams();
-    const user = params.user as string;
-    const repo = params.repo as string;
+	const params = useParams();
+	const user = params.user as string;
+	const repo = params.repo as string;
 
-    const [filter, setFilter] = useState<"all" | "stable" | "pre-release">("all");
+	const [filter, setFilter] = useState<"all" | "stable" | "pre-release">("all");
 
-    const {
-        data: releases,
-        isLoading,
-        error,
-    } = useSWR<Release[]>(user && repo ? `/api/repos/${user}/${repo}/releases` : null, jsonFetcher);
+	const {
+		data: releases,
+		isLoading,
+		error,
+	} = useSWR<Release[]>(user && repo ? `/api/repos/${user}/${repo}/releases` : null, jsonFetcher);
 
-    const displayed = releases && filter !== "all" ? releases.filter((r) => (filter === "stable") !== r.preRelease) : releases;
+	const displayed = releases && filter !== "all" ? releases.filter((r) => (filter === "stable") !== r.preRelease) : releases;
 
-    const { data: permsData } = useSWR<PermissionsResponse>(user && repo ? `/api/repos/${user}/${repo}/permissions` : null, jsonFetcher);
-    const canPush = permsData?.permissions.push ?? false;
+	const { data: permsData } = useSWR<PermissionsResponse>(user && repo ? `/api/repos/${user}/${repo}/permissions` : null, jsonFetcher);
+	const canPush = permsData?.permissions.push ?? false;
 
-    const stableCount = releases?.filter((r) => !r.preRelease).length ?? 0;
-    const preCount = releases?.filter((r) => r.preRelease).length ?? 0;
-    const totalCount = releases?.length ?? 0;
+	const stableCount = releases?.filter((r) => !r.preRelease).length ?? 0;
+	const preCount = releases?.filter((r) => r.preRelease).length ?? 0;
+	const totalCount = releases?.length ?? 0;
 
-    const navLinks = [
-        { label: "Code", href: `/${user}/${repo}`, icon: <Code className="h-[18px] w-[18px]" /> },
-        { label: "Issues", href: `/${user}/${repo}/issues`, icon: <AlertCircle className="h-[18px] w-[18px]" /> },
-        { label: "Merge Requests", href: `/${user}/${repo}/merge-requests`, icon: <GitMerge className="h-[18px] w-[18px]" /> },
-        { label: "Releases", href: `/${user}/${repo}/releases`, icon: <Package className="h-[18px] w-[18px]" />, active: true },
-        { label: "Settings", href: `/${user}/${repo}/settings`, icon: <Settings className="h-[18px] w-[18px]" /> },
-    ];
+	const navLinks = [
+		{ label: "Code", href: `/${user}/${repo}`, icon: <Code className="h-[18px] w-[18px]" /> },
+		{ label: "Issues", href: `/${user}/${repo}/issues`, icon: <AlertCircle className="h-[18px] w-[18px]" /> },
+		{ label: "Merge Requests", href: `/${user}/${repo}/merge-requests`, icon: <GitMerge className="h-[18px] w-[18px]" /> },
+		{ label: "Releases", href: `/${user}/${repo}/releases`, icon: <Package className="h-[18px] w-[18px]" />, active: true },
+		{ label: "Settings", href: `/${user}/${repo}/settings`, icon: <Settings className="h-[18px] w-[18px]" /> },
+	];
 
-    return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <TopBar
-                search={{ placeholder: "Search or jump to…" }}
-                navLinks={navLinks}
-                breadcrumb={[{ label: user, href: `/${user}` }, { label: repo, href: `/${user}/${repo}` }, { label: "Releases" }]}
-            />
+	return (
+		<div className="min-h-screen bg-background flex flex-col">
+			<TopBar
+				search={{ placeholder: "Search or jump to…" }}
+				navLinks={navLinks}
+				breadcrumb={[{ label: user, href: `/${user}` }, { label: repo, href: `/${user}/${repo}` }, { label: "Releases" }]}
+			/>
 
-            <main className="flex-1 max-w-4xl w-full mx-auto px-6 py-8 space-y-6">
-                {/* Page header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="text-2xl font-semibold">Releases</h1>
-                        {!isLoading && releases && (
-                            <p className="text-sm text-muted-foreground mt-0.5">
-                                {stableCount} stable &middot; {preCount} pre-release
-                            </p>
-                        )}
-                    </div>
-                    {canPush && (
-                        <Link href={`/${user}/${repo}/releases/new`}>
-                            <Button size="sm" className="gap-2">
-                                <Plus className="h-4 w-4" />
-                                New Release
-                            </Button>
-                        </Link>
-                    )}
-                </div>
+			<main className="flex-1 max-w-4xl w-full mx-auto px-6 py-8 space-y-6">
+				{/* Page header */}
+				<div className="flex items-center justify-between">
+					<div>
+						<h1 className="text-2xl font-semibold">Releases</h1>
+						{!isLoading && releases && (
+							<p className="text-sm text-muted-foreground mt-0.5">
+								{stableCount} stable &middot; {preCount} pre-release
+							</p>
+						)}
+					</div>
+					{canPush && (
+						<Link href={`/${user}/${repo}/releases/new`}>
+							<Button size="sm" className="gap-2">
+								<Plus className="h-4 w-4" />
+								New Release
+							</Button>
+						</Link>
+					)}
+				</div>
 
-                {/* Filter tabs */}
-                <Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
-                    <TabsList variant="line" className="gap-0.5">
-                        {(["all", "stable", "pre-release"] as const).map((f) => {
-                            const count = f === "all" ? totalCount : f === "stable" ? stableCount : preCount;
-                            return (
-                                <TabsTrigger key={f} value={f} className="px-4 py-2.5 font-normal data-[state=active]:font-medium">
-                                    {f === "pre-release" ? "Pre-release" : f.charAt(0).toUpperCase() + f.slice(1)}
-                                    <Badge
-                                        variant="outline"
-                                        className="px-1.5 text-[10px] rounded-full border-transparent text-muted-foreground in-data-[state=active]:border-border in-data-[state=active]:text-foreground bg-secondary font-normal"
-                                    >
-                                        {count}
-                                    </Badge>
-                                </TabsTrigger>
-                            );
-                        })}
-                    </TabsList>
-                </Tabs>
+				{/* Filter tabs */}
+				<Tabs value={filter} onValueChange={(v) => setFilter(v as typeof filter)}>
+					<TabsList variant="line" className="gap-0.5">
+						{(["all", "stable", "pre-release"] as const).map((f) => {
+							const count = f === "all" ? totalCount : f === "stable" ? stableCount : preCount;
+							return (
+								<TabsTrigger key={f} value={f} className="px-4 py-2.5 font-normal data-[state=active]:font-medium">
+									{f === "pre-release" ? "Pre-release" : f.charAt(0).toUpperCase() + f.slice(1)}
+									<Badge
+										variant="outline"
+										className="px-1.5 text-[10px] rounded-full border-transparent text-muted-foreground in-data-[state=active]:border-border in-data-[state=active]:text-foreground bg-secondary font-normal"
+									>
+										{count}
+									</Badge>
+								</TabsTrigger>
+							);
+						})}
+					</TabsList>
+				</Tabs>
 
-                {/* Release cards */}
-                <div className="space-y-4">
-                    {isLoading ? (
-                        <>
-                            <ReleaseCardSkeleton />
-                            <ReleaseCardSkeleton />
-                            <ReleaseCardSkeleton />
-                        </>
-                    ) : error ? (
-                        <ErrorDisplay failed="releases" error={error} />
-                    ) : !displayed || displayed.length === 0 ? (
-                        <Empty>
-                            <EmptyHeader>
-                                <EmptyMedia variant="icon">
-                                    <Package />
-                                </EmptyMedia>
-                                <EmptyTitle>No releases found</EmptyTitle>
-                                <EmptyDescription>
-                                    {filter !== "all" ? "Try a different filter." : "Create the first release to get started."}
-                                </EmptyDescription>
-                            </EmptyHeader>
-                        </Empty>
-                    ) : (
-                        displayed.map((release) => (
-                            <ReleaseCard key={release.id} release={release} user={user} repo={repo} canPush={canPush} />
-                        ))
-                    )}
-                </div>
-            </main>
-        </div>
-    );
+				{/* Release cards */}
+				<div className="space-y-4">
+					{isLoading ? (
+						<>
+							<ReleaseCardSkeleton />
+							<ReleaseCardSkeleton />
+							<ReleaseCardSkeleton />
+						</>
+					) : error ? (
+						<ErrorDisplay failed="releases" error={error} />
+					) : !displayed || displayed.length === 0 ? (
+						<Empty>
+							<EmptyHeader>
+								<EmptyMedia variant="icon">
+									<Package />
+								</EmptyMedia>
+								<EmptyTitle>No releases found</EmptyTitle>
+								<EmptyDescription>
+									{filter !== "all" ? "Try a different filter." : "Create the first release to get started."}
+								</EmptyDescription>
+							</EmptyHeader>
+						</Empty>
+					) : (
+						displayed.map((release) => (
+							<ReleaseCard key={release.id} release={release} user={user} repo={repo} canPush={canPush} />
+						))
+					)}
+				</div>
+			</main>
+		</div>
+	);
 }

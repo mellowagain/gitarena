@@ -5,39 +5,39 @@ export const SESSIONS_KEY = "/api/sessions";
 export const SECURITY_LOG_KEY = "/api/users/me/audit-log";
 
 export interface EmailResponse {
-    id: string;
-    email: string;
-    primary: boolean;
-    commit: boolean;
-    notification: boolean;
-    public: boolean;
-    verifiedAt: string | null;
+	id: string;
+	email: string;
+	primary: boolean;
+	commit: boolean;
+	notification: boolean;
+	public: boolean;
+	verifiedAt: string | null;
 }
 
 export interface SessionResponse {
-    hash: string;
-    ipAddress: string;
-    userAgent: string;
-    city: string | null;
-    country: string | null;
-    isCurrent: boolean;
-    updatedAt: string;
+	hash: string;
+	ipAddress: string;
+	userAgent: string;
+	city: string | null;
+	country: string | null;
+	isCurrent: boolean;
+	updatedAt: string;
 }
 
 export interface SshKeyResponse {
-    id: string;
-    title: string;
-    fingerprint: string;
-    algorithm: string;
-    pubkey: string;
-    expiresAt: string | null;
+	id: string;
+	title: string;
+	fingerprint: string;
+	algorithm: string;
+	pubkey: string;
+	expiresAt: string | null;
 }
 
 export interface ProfileResponse {
-    repos: { id: string; name: string }[];
+	repos: { id: string; name: string }[];
 }
 
 export interface PasskeyItem {
-    id: string;
-    name: string;
+	id: string;
+	name: string;
 }

@@ -3,12 +3,12 @@
  * Returns true when the URL is structurally valid.
  */
 export function isValidUrl(url: string): boolean {
-    try {
-        new URL(url);
-        return true;
-    } catch {
-        return false;
-    }
+	try {
+		new URL(url);
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 /**
@@ -16,6 +16,6 @@ export function isValidUrl(url: string): boolean {
  * e.g. "https://github.com/user/my-repo.git" → "my-repo"
  */
 export function extractRepoNameFromUrl(url: string): string {
-    const parts = url.split("/");
-    return (parts[parts.length - 1] ?? "").replace(/\.git$/, "");
+	const parts = url.split("/");
+	return (parts[parts.length - 1] ?? "").replace(/\.git$/, "");
 }

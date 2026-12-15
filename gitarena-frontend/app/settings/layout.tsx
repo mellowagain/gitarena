@@ -17,52 +17,52 @@ import { AppearanceSection } from "@/components/settings/appearance-section";
 import { DeleteAccountSection } from "@/components/settings/delete-account-section";
 
 const sectionComponents: Record<SettingsSlug | "", () => ReactNode> = {
-    "": () => <SettingsOverview />,
-    profile: () => <ProfileSection />,
-    emails: () => <EmailsSection />,
-    "ssh-keys": () => <SshKeysSection />,
-    tokens: () => <TokensSection />,
-    "sign-in": () => <SignInSection />,
-    sessions: () => <SessionsSection />,
-    "security-log": () => <SecurityLogSection />,
-    appearance: () => <AppearanceSection />,
-    "delete-account": () => <DeleteAccountSection />,
+	"": () => <SettingsOverview />,
+	profile: () => <ProfileSection />,
+	emails: () => <EmailsSection />,
+	"ssh-keys": () => <SshKeysSection />,
+	tokens: () => <TokensSection />,
+	"sign-in": () => <SignInSection />,
+	sessions: () => <SessionsSection />,
+	"security-log": () => <SecurityLogSection />,
+	appearance: () => <AppearanceSection />,
+	"delete-account": () => <DeleteAccountSection />,
 };
 
 function hasPanel(slug: string): slug is keyof typeof sectionComponents {
-    return Object.hasOwn(sectionComponents, slug);
+	return Object.hasOwn(sectionComponents, slug);
 }
 
 export default function SettingsLayout({ children }: { children: ReactNode }) {
-    const { section: slug = "" } = useParams<{ section?: string }>();
-    const { user: me } = useAuth();
-    const section = findSettingsSection(slug);
-    const parent = section?.parent ? findSettingsSection(section.parent) : undefined;
+	const { section: slug = "" } = useParams<{ section?: string }>();
+	const { user: me } = useAuth();
+	const section = findSettingsSection(slug);
+	const parent = section?.parent ? findSettingsSection(section.parent) : undefined;
 
-    const [visited, setVisited] = useState<string[]>([slug]);
-    if (!visited.includes(slug)) {
-        setVisited([...visited, slug]);
-    }
+	const [visited, setVisited] = useState<string[]>([slug]);
+	if (!visited.includes(slug)) {
+		setVisited([...visited, slug]);
+	}
 
-    const breadcrumb = [
-        ...(me ? [{ label: me.username, href: `/${me.username}` }] : []),
-        section ? { label: "Settings", href: "/settings" } : { label: "Settings" },
-        ...(parent ? [{ label: parent.title, href: `/settings/${parent.slug}` }] : []),
-        ...(section ? [{ label: section.title }] : []),
-    ];
+	const breadcrumb = [
+		...(me ? [{ label: me.username, href: `/${me.username}` }] : []),
+		section ? { label: "Settings", href: "/settings" } : { label: "Settings" },
+		...(parent ? [{ label: parent.title, href: `/settings/${parent.slug}` }] : []),
+		...(section ? [{ label: section.title }] : []),
+	];
 
-    return (
-        <div className="flex min-h-screen flex-col bg-background text-foreground font-sans">
-            <TopBar breadcrumb={breadcrumb} />
+	return (
+		<div className="flex min-h-screen flex-col bg-background text-foreground font-sans">
+			<TopBar breadcrumb={breadcrumb} />
 
-            <main className="flex-1">
-                {visited.filter(hasPanel).map((entry) => (
-                    <Activity key={entry} mode={entry === slug ? "visible" : "hidden"}>
-                        {sectionComponents[entry]()}
-                    </Activity>
-                ))}
-                {children}
-            </main>
-        </div>
-    );
+			<main className="flex-1">
+				{visited.filter(hasPanel).map((entry) => (
+					<Activity key={entry} mode={entry === slug ? "visible" : "hidden"}>
+						{sectionComponents[entry]()}
+					</Activity>
+				))}
+				{children}
+			</main>
+		</div>
+	);
 }

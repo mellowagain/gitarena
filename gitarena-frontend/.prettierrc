@@ -1,17 +1,24 @@
 {
-    "trailingComma": "es5",
-    "endOfLine": "lf",
-    "printWidth": 140,
-    "useTabs": false,
-    "tabWidth": 4,
-    "semi": true,
-    "singleQuote": false,
-    "overrides": [
-        {
-            "files": ["*.yaml", "*.yml"],
-            "options": {
-                "tabWidth": 2
-            }
-        }
-    ]
+	"trailingComma": "es5",
+	"endOfLine": "lf",
+	"printWidth": 140,
+	"useTabs": true,
+	"tabWidth": 4,
+	"semi": true,
+	"singleQuote": false,
+	"overrides": [
+		{
+			"files": ["*.yaml", "*.yml"],
+			"options": {
+				"useTabs": false,
+				"tabWidth": 2
+			}
+		},
+		{
+			"files": "*.md",
+			"options": {
+				"useTabs": false
+			}
+		}
+	]
 }

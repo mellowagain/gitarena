@@ -3,27 +3,27 @@ import { notFound } from "next/navigation";
 import { findSettingsSection, settingsSections } from "@/lib/settings-sections";
 
 interface SettingsSectionPageProps {
-    params: Promise<{ section: string }>;
+	params: Promise<{ section: string }>;
 }
 
 export function generateStaticParams() {
-    return settingsSections.map((section) => ({ section: section.slug }));
+	return settingsSections.map((section) => ({ section: section.slug }));
 }
 
 export async function generateMetadata({ params }: SettingsSectionPageProps): Promise<Metadata> {
-    const { section } = await params;
+	const { section } = await params;
 
-    return {
-        title: `${findSettingsSection(section)?.title ?? "Settings"} · Settings · GitArena`,
-    };
+	return {
+		title: `${findSettingsSection(section)?.title ?? "Settings"} · Settings · GitArena`,
+	};
 }
 
 export default async function SettingsSectionPage({ params }: SettingsSectionPageProps) {
-    const { section } = await params;
+	const { section } = await params;
 
-    if (!findSettingsSection(section)) {
-        notFound();
-    }
+	if (!findSettingsSection(section)) {
+		notFound();
+	}
 
-    return null;
+	return null;
 }
