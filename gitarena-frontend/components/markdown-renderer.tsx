@@ -14,6 +14,7 @@ import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { gitarenaTheme } from "@/components/code-block";
 import { CodeBlockContent } from "@/components/code-block";
 import { Checkbox } from "@/components/ui/checkbox";
+import { InlineCode } from "@/components/inline-code-text";
 import { jsonFetcher } from "@/lib/fetchers";
 import { useInstanceConfig } from "@/components/instance-config-provider";
 import type { CommitDetailResponse } from "@/app/[user]/[repo]/commit/[hash]/page";
@@ -171,7 +172,7 @@ function CommitRef({ hash, user, repo }: { hash: string; user: string; repo: str
 			href={`/${user}/${repo}/commit/${data.commit.oid}`}
 			className="text-blue-400 hover:text-blue-300 underline underline-offset-2"
 		>
-			<code className="font-mono text-xs bg-secondary px-1.5 py-0.5 rounded">{data.commit.shortOid}</code>
+			<InlineCode>{data.commit.shortOid}</InlineCode>
 		</Link>
 	);
 }
@@ -351,7 +352,7 @@ export function MarkdownRenderer({
 								</SyntaxHighlighter>
 							);
 						}
-						return <code className="font-mono text-xs bg-secondary px-1.5 py-0.5 rounded text-foreground">{children}</code>;
+						return <InlineCode className="text-foreground">{children}</InlineCode>;
 					},
 					blockquote: ({ children }) => (
 						<blockquote className="border-l-2 border-border pl-4 text-muted-foreground italic">{children}</blockquote>

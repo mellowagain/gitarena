@@ -26,6 +26,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { LabelBadge } from "@/components/label-badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 const repoData = {
 	org: "mellowagain",
@@ -222,7 +223,9 @@ function MRRow({ mr, isSelected, onSelect }: { mr: MergeRequest; isSelected: boo
 			<span className="shrink-0 text-sm text-muted-foreground font-mono">!{mr.id}</span>
 
 			<div className="flex-1 min-w-0 flex items-center gap-2">
-				<span className="truncate">{mr.title}</span>
+				<span className="truncate">
+					<InlineCodeText text={mr.title} />
+				</span>
 				{mr.labels.map((label) => (
 					<LabelBadge key={label.name} name={label.name} color={label.color} />
 				))}

@@ -25,6 +25,7 @@ import { UserAvatar } from "@/components/ui/user-avatar";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { LabelBadge } from "@/components/label-badge";
 import { Badge } from "@/components/ui/badge";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 interface IssueListItem {
 	index: number;
@@ -75,7 +76,9 @@ function IssueCard({ issue, labelMap, isDragOverlay }: { issue: IssueListItem; l
 			<div className="flex items-start gap-2">
 				<PriorityIndicator priority={issue.priority} />
 				<div className="flex-1 min-w-0">
-					<p className="text-sm font-medium leading-snug line-clamp-2">{issue.title}</p>
+					<p className="text-sm font-medium leading-snug line-clamp-2">
+						<InlineCodeText text={issue.title} />
+					</p>
 					<p className="text-xs text-muted-foreground mt-0.5">#{issue.index}</p>
 				</div>
 				{issue.assignees.length > 0 && <UserAvatar userId={issue.assigneeIds[0]} username={issue.assignees[0]} size="md" />}

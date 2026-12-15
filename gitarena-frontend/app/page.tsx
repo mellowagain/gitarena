@@ -42,6 +42,7 @@ import { languageColor } from "@/lib/languages";
 import { LabelBadge } from "@/components/label-badge";
 import { WipBadge } from "@/components/wip-badge";
 import { Badge } from "@/components/ui/badge";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 interface EmailResponse {
 	id: string;
@@ -144,7 +145,9 @@ function AssignedIssueRow({ issue }: { issue: AssignedIssue }) {
 			<IssueStatusIcon status={issue.status} />
 			<PriorityIndicator priority={issue.priority} />
 			<div className="flex-1 min-w-0">
-				<div className="text-sm font-medium truncate">{issue.title}</div>
+				<div className="text-sm font-medium truncate">
+					<InlineCodeText text={issue.title} />
+				</div>
 				<div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
 					<span className="text-xs text-muted-foreground shrink-0">
 						{issue.repoNamespace}/{issue.repoName} <span className="font-mono">#{issue.index}</span>

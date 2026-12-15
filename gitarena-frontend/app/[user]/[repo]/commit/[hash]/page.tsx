@@ -31,6 +31,7 @@ import {
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { InlineCode } from "@/components/inline-code-text";
 
 interface SignatureInfo {
 	name: string;
@@ -412,11 +413,7 @@ export default function CommitDetailPage() {
 									<AlertTitle>Dangling commit</AlertTitle>
 									<AlertDescription className="block">
 										This commit is not reachable from any branch and may be garbage collected. If this is unintended,
-										you can rescue it with{" "}
-										<code className="px-1 py-0.5 bg-secondary rounded text-xs">
-											git branch rescue {data.commit.shortOid}
-										</code>
-										.
+										you can rescue it with <InlineCode>git branch rescue {data.commit.shortOid}</InlineCode>.
 									</AlertDescription>
 								</Alert>
 							)}

@@ -37,6 +37,7 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { LabelBadge } from "@/components/label-badge";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -815,7 +816,7 @@ function IssueResults({ query }: { query: string }) {
 										href={`/${issue.repoOwner}/${issue.repoName}/issues/${issue.index}`}
 										className="text-sm font-medium hover:underline"
 									>
-										{issue.title}
+										<InlineCodeText text={issue.title} />
 									</Link>
 									{issue.labels.map((l) => (
 										<LabelBadge
@@ -883,7 +884,7 @@ function MRResults() {
 						<div className="flex-1 min-w-0">
 							<div className="mb-1">
 								<Link href="#" className="text-sm font-medium hover:underline">
-									{mr.title}
+									<InlineCodeText text={mr.title} />
 								</Link>
 							</div>
 							<div className="text-xs text-muted-foreground">

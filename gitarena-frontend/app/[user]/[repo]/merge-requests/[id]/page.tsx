@@ -49,6 +49,7 @@ import { LabelBadge } from "@/components/label-badge";
 import { Badge } from "@/components/ui/badge";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { InlineCodeText } from "@/components/inline-code-text";
 import { toast } from "sonner";
 
 const currentUser = { name: "Mari" };
@@ -807,7 +808,8 @@ export default function MergeRequestPage() {
 						<div className="mb-6">
 							<div className="flex items-start gap-4 mb-3">
 								<h1 className="text-2xl font-semibold flex-1 leading-snug">
-									<span className="text-muted-foreground font-normal">!{mergeRequest.id}</span> {mergeRequest.title}
+									<span className="text-muted-foreground font-normal">!{mergeRequest.id}</span>{" "}
+									<InlineCodeText text={mergeRequest.title} />
 								</h1>
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>
@@ -1258,7 +1260,7 @@ export default function MergeRequestPage() {
 							>
 								<AlertCircle className="h-3.5 w-3.5 text-amber-500 shrink-0" />
 								<span className="truncate">
-									#{mergeRequest.linkedIssue.id} {mergeRequest.linkedIssue.title}
+									#{mergeRequest.linkedIssue.id} <InlineCodeText text={mergeRequest.linkedIssue.title} />
 								</span>
 							</Link>
 						</div>

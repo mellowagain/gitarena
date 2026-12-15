@@ -45,6 +45,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Kbd } from "@/components/ui/kbd";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { LabelBadge } from "@/components/label-badge";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 interface IssueLabel {
 	name: string;
@@ -143,7 +144,9 @@ function IssueRow({
 			<span className="shrink-0 text-sm text-muted-foreground font-mono">#{issue.index}</span>
 
 			<div className="flex-1 min-w-0 flex items-center gap-2">
-				<span className="truncate">{issue.title}</span>
+				<span className="truncate">
+					<InlineCodeText text={issue.title} />
+				</span>
 				<div className="hidden lg:contents">
 					{issue.labels.map((name) => {
 						const color = labelMap.get(name) ?? "#888888";

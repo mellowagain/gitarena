@@ -53,6 +53,7 @@ import { PriorityIndicator, priorityConfig, type Priority } from "@/components/p
 import { UserAvatar } from "@/components/ui/user-avatar";
 import { Spinner } from "@/components/ui/spinner";
 import { LabelBadge } from "@/components/label-badge";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 interface IssueDetail {
 	id: string;
@@ -795,7 +796,8 @@ export default function IssuePage() {
 										</div>
 									) : (
 										<h1 className="text-2xl font-semibold flex-1 leading-snug">
-											<span className="text-muted-foreground font-normal">#{issue.index}</span> {issue.title}
+											<span className="text-muted-foreground font-normal">#{issue.index}</span>{" "}
+											<InlineCodeText text={issue.title} />
 										</h1>
 									)}
 									<DropdownMenu>

@@ -8,7 +8,7 @@ import { TopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { jsonFetcher, postJsonFetcher, putJsonFetcher, deleteFetcher } from "@/lib/fetchers";
-import { AlertCircle, GitMerge, Code, Tag, Plus, Pencil, Trash2, Check, X, RefreshCw, Search } from "lucide-react";
+import { AlertCircle, Code, Tag, Plus, Pencil, Trash2, Check, X, RefreshCw, Search } from "lucide-react";
 import { HexColorPicker } from "react-colorful";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { InlineCode } from "@/components/inline-code-text";
 
 type Label = {
 	id: string;
@@ -377,9 +378,8 @@ export default function LabelsPage() {
 								Labels
 							</h1>
 							<p className="text-sm text-muted-foreground mt-1">
-								{labels.length} label{labels.length !== 1 ? "s" : ""} · Use{" "}
-								<code className="font-mono text-xs bg-secondary px-1 rounded">scope::name</code> for scoped labels. Only one
-								label per scope can be applied at a time
+								{labels.length} label{labels.length !== 1 ? "s" : ""} · Use <InlineCode>scope::name</InlineCode> for scoped
+								labels. Only one label per scope can be applied at a time
 							</p>
 						</div>
 						{canManageIssues && (
