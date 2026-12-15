@@ -4,7 +4,7 @@ import { useState } from "react";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { formatDistanceToNow } from "date-fns";
-import { AlertCircle, Check, Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
     AlertDialog,
@@ -33,11 +33,10 @@ import {
     tokenTypeLabels,
     tokenTypesFor,
 } from "@/lib/tokens";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 /** The secret is returned only once, right after creation, so it stays on screen until dismissed. */
-function SecretPanel({ result, onDismiss }: { result: CreateTokenResponse; onDismiss: () => void }) {
+export function SecretPanel({ result, onDismiss }: { result: CreateTokenResponse; onDismiss: () => void }) {
     const [copied, setCopied] = useState(false);
 
     async function copy() {
@@ -278,12 +277,9 @@ export function TokenManager({ owner, title, description }: TokenManagerProps) {
                     ))}
             </div>
 
-            <Alert variant="warning">
-                <AlertCircle />
-                <AlertDescription className="text-xs leading-relaxed">
-                    Treat tokens like passwords. Do not share them or include them in version-controlled code.
-                </AlertDescription>
-            </Alert>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+                Treat tokens like passwords. Do not share them or include them in version-controlled code.
+            </p>
 
             <AlertDialog open={revoking !== null} onOpenChange={(open) => !open && setRevoking(null)}>
                 <AlertDialogContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
 import { FlipHorizontal2, FlipVertical2, Plus, RotateCcw, RotateCw, Trash2, Undo2 } from "lucide-react";
@@ -54,6 +54,8 @@ const SUPPORTED_EXTENSIONS = new Set(["jpg", "jpeg", "png", "webp", "avif", "hei
 interface AvatarManagementProps {
     userId: string;
     username: string;
+    heading?: ReactNode;
+    actions?: ReactNode;
 }
 
 interface UploadAvatarResponse {
@@ -199,7 +201,7 @@ function errorMessage(error: unknown, fallback: string): string {
     return error instanceof Error ? error.message : fallback;
 }
 
-export function AvatarManagement({ userId, username }: AvatarManagementProps) {
+export function AvatarManagement({ userId, username, heading, actions }: AvatarManagementProps) {
     const { data: instanceConfig, isLoading: isConfigLoading, error: configError } = useSWR<InstanceConfig>("/api");
     const [cacheVersion, setCacheVersion] = useState<string | null>(null);
     const [hasAvatar, setHasAvatar] = useState(false);
@@ -253,12 +255,12 @@ export function AvatarManagement({ userId, username }: AvatarManagementProps) {
         return () => {
             window.cancelAnimationFrame(frame);
             preparationIdRef.current += 1;
-
-            if (imageUrlRef.current) {
-                URL.revokeObjectURL(imageUrlRef.current);
-            }
+            setIsPreparing(false);
+            setEditorOpen(false);
+            releaseImageUrl();
+            resetEditor();
         };
-    }, [userId]);
+    }, [userId, releaseImageUrl, resetEditor]);
 
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.currentTarget.files?.[0];
@@ -373,10 +375,12 @@ export function AvatarManagement({ userId, username }: AvatarManagementProps) {
                 disabled={busy || isConfigLoading || uploadUnavailable}
                 onChange={handleFileChange}
                 className="sr-only"
+                tabIndex={-1}
+                aria-hidden
             />
 
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <Avatar className="size-16 border border-border">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                <Avatar className="size-24 border border-border sm:size-32">
                     {avatarUrl && (
                         <AvatarImage
                             key={cacheVersion}
@@ -386,17 +390,17 @@ export function AvatarManagement({ userId, username }: AvatarManagementProps) {
                             onError={() => setHasAvatar(false)}
                         />
                     )}
-                    <AvatarFallback className="bg-secondary text-xl font-semibold">{initial}</AvatarFallback>
+                    <AvatarFallback className="bg-secondary text-4xl font-semibold sm:text-5xl">{initial}</AvatarFallback>
                 </Avatar>
 
-                <div className="flex flex-col items-start gap-2">
+                <div className="flex min-w-0 flex-col items-start gap-3">
+                    {heading}
                     <div className="flex flex-wrap gap-2">
                         {isConfigLoading ? (
                             <Skeleton className="h-8 w-32 rounded-md" />
                         ) : (
                             <Button
                                 type="button"
-                                variant="outline"
                                 size="sm"
                                 disabled={busy || uploadUnavailable}
                                 onClick={() => fileInputRef.current?.click()}
@@ -407,11 +411,12 @@ export function AvatarManagement({ userId, username }: AvatarManagementProps) {
                         )}
 
                         {hasAvatar && (
-                            <Button type="button" variant="destructive" size="sm" disabled={busy} onClick={() => setRemoveOpen(true)}>
+                            <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => setRemoveOpen(true)}>
                                 {isDeleting ? <Spinner /> : <Trash2 />}
                                 Remove avatar
                             </Button>
                         )}
+                        {actions}
                     </div>
                     <p className="text-xs text-muted-foreground">
                         {configError

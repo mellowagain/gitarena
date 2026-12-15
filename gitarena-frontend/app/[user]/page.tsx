@@ -616,7 +616,7 @@ export default function NamespacePage() {
                             <p className="text-sm text-muted-foreground font-mono">{profile.username}</p>
                             {isCurrentUser && (
                                 <Link
-                                    href="/settings"
+                                    href="/settings/profile"
                                     className="mt-3 w-full lg:w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs border border-border rounded-md hover:bg-accent/50 transition-colors"
                                 >
                                     <Settings className="h-3 w-3" />

@@ -8,22 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Star, Lock, Globe, ChevronDown, Compass, GitMerge, Sparkles, Search } from "lucide-react";
 import { jsonFetcher } from "@/lib/fetchers";
 import { Badge } from "@/components/ui/badge";
-import * as allLangs from "linguist-languages";
+import { languageColor } from "@/lib/languages";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
-
-function languageColor(name: string): string {
-    const color = (allLangs as Record<string, { color?: string }>)[name]?.color;
-    if (color) {
-        return color;
-    }
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
-}
 
 const PAGE_SIZE = 20;
 

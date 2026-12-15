@@ -38,22 +38,10 @@ import { authFetcher } from "@/lib/fetchers";
 
 import { formatDistanceToNow, addHours, format } from "date-fns";
 import { uuidToDate } from "@/lib/utils";
-import * as allLangs from "linguist-languages";
+import { languageColor } from "@/lib/languages";
 import { LabelBadge } from "@/components/label-badge";
 import { WipBadge } from "@/components/wip-badge";
 import { Badge } from "@/components/ui/badge";
-
-function languageColor(name: string): string {
-    const color = (allLangs as Record<string, { color?: string }>)[name]?.color;
-    if (color) {
-        return color;
-    }
-    let hash = 0;
-    for (let i = 0; i < name.length; i++) {
-        hash = name.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    return `hsl(${Math.abs(hash) % 360}, 60%, 55%)`;
-}
 
 interface EmailResponse {
     id: string;
@@ -287,7 +275,7 @@ export default function DashboardPage() {
                                 <AlertCircle />
                                 <AlertDescription className="block">
                                     Your email verification deadline has passed and the link in your email has expired. Please{" "}
-                                    <Link href="/settings?tab=emails" className="underline underline-offset-2 hover:opacity-80">
+                                    <Link href="/settings/emails" className="underline underline-offset-2 hover:opacity-80">
                                         resend the verification email
                                     </Link>
                                     . If you log out you will be blocked from signing back in until your email is verified.
@@ -309,7 +297,7 @@ export default function DashboardPage() {
                                     Please verify your email within{" "}
                                     <span className="font-medium">{formatDistanceToNow(verifyDeadline)}</span> to not lose access to your
                                     account.{" "}
-                                    <Link href="/settings?tab=emails" className="underline underline-offset-2 hover:opacity-80">
+                                    <Link href="/settings/emails" className="underline underline-offset-2 hover:opacity-80">
                                         Resend verification email
                                     </Link>
                                 </AlertDescription>
