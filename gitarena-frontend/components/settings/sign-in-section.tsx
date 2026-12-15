@@ -1,5 +1,7 @@
 "use client";
 
+import { useRef, type Ref } from "react";
+import { flushSync } from "react-dom";
 import useSWR, { mutate } from "swr";
 import useSWRMutation from "swr/mutation";
 import { formatDistanceToNow } from "date-fns";
@@ -25,7 +27,7 @@ interface RegisterStartResponse {
     options: { publicKey: PublicKeyCredentialCreationOptionsJSON };
 }
 
-function PasskeyDetail({ passkey }: { passkey: PasskeyItem }) {
+function PasskeyDetail({ passkey, onRemoved }: { passkey: PasskeyItem; onRemoved: () => void }) {
     const { trigger: deletePasskey } = useSWRMutation(`/api/auth/passkey/${passkey.id}`, deleteFetcher, {
         onError: (err: Error) => toast.error(err.message),
     });
@@ -45,6 +47,7 @@ function PasskeyDetail({ passkey }: { passkey: PasskeyItem }) {
                         onConfirm={async () => {
                             await deletePasskey();
                             await mutate(PASSKEYS_KEY);
+                            onRemoved();
                             toast.success(`Removed passkey ${passkey.name}`);
                         }}
                     />
@@ -67,7 +70,7 @@ function ComingSoonDetail({ title, children }: { title: string; children: string
     );
 }
 
-function AddPasskeyButton() {
+function AddPasskeyButton({ ref }: { ref: Ref<HTMLButtonElement> }) {
     const { trigger: startRegister, isMutating: starting } = useSWRMutation(
         "/api/auth/passkey/register/start",
         postEmptyFetcher<RegisterStartResponse>
@@ -90,7 +93,7 @@ function AddPasskeyButton() {
     }
 
     return (
-        <Button variant="outline" size="sm" aria-label="Add passkey" onClick={addPasskey} disabled={starting || finishing}>
+        <Button ref={ref} variant="outline" size="sm" aria-label="Add passkey" onClick={addPasskey} disabled={starting || finishing}>
             {starting || finishing ? <Spinner /> : <Plus />}
             Add
         </Button>
@@ -100,13 +103,14 @@ function AddPasskeyButton() {
 export function SignInSection() {
     const { data: passkeys, isLoading, error } = useSWR<PasskeyItem[]>(PASSKEYS_KEY);
     const { selectedId, detailOpen, select, back } = useSplitSelection();
-    const current = selectedId ?? PASSWORD;
-    const selectedPasskey = passkeys?.find((passkey) => passkey.id === current);
+    const addButtonRef = useRef<HTMLButtonElement>(null);
+    const selectedPasskey = passkeys?.find((passkey) => passkey.id === selectedId);
+    const current = selectedPasskey?.id ?? (selectedId === TWO_FACTOR ? TWO_FACTOR : PASSWORD);
 
     return (
         <SplitFrame
             slug="sign-in"
-            action={<AddPasskeyButton />}
+            action={<AddPasskeyButton ref={addButtonRef} />}
             list={
                 <>
                     <SplitItem selected={current === PASSWORD} onSelect={() => select(PASSWORD)}>
@@ -138,7 +142,13 @@ export function SignInSection() {
             onBack={back}
             detail={
                 selectedPasskey ? (
-                    <PasskeyDetail passkey={selectedPasskey} />
+                    <PasskeyDetail
+                        passkey={selectedPasskey}
+                        onRemoved={() => {
+                            flushSync(back);
+                            addButtonRef.current?.focus();
+                        }}
+                    />
                 ) : current === TWO_FACTOR ? (
                     <ComingSoonDetail title="Two-factor authentication">Two-factor authentication is coming soon.</ComingSoonDetail>
                 ) : (
