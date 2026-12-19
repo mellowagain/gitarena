@@ -27,11 +27,11 @@ Cookie properties:
 
 ## Session management
 
-Users can view all active sessions on the settings page — device, IP, and last-seen time for each — and revoke them individually or all at once. See the [API reference](/api-reference/introduction) for the sessions endpoints.
+Users can view all active sessions under **Settings** > **Sessions**. Each session shows the browser and operating system, IP address, approximate location, last-active time, and full user agent. Select a session and click **Sign out** to revoke it, or click **Sign out others** to revoke every session except the current one. See the [API reference](/api-reference/introduction) for the sessions endpoints.
 
 ## Passkeys (WebAuthn)
 
-GitArena supports passkeys via the [webauthn-rs](https://github.com/kanidm/webauthn-rs) library. Users can register a passkey (fingerprint, Face ID, hardware key) as an alternative to a password.
+GitArena supports passkeys via the [webauthn-rs](https://github.com/kanidm/webauthn-rs) library. Users can register a passkey (fingerprint, Face ID, hardware key) as an alternative to a password. Add and remove passkeys under **Settings** > **Password and passkeys**.
 
 Registration and login each follow a two-step challenge/response flow using the browser's WebAuthn API. Passkeys are stored in the `passkeys` table as JSON. Challenges are stored in `webauthn_challenges` with an expiry time.
 
@@ -39,7 +39,7 @@ The WebAuthn origin is configurable via the `webauthn.origin` setting — it mus
 
 ## SSH keys
 
-Users add public SSH keys for pushing to repositories over SSH. Keys are stored in the `ssh_keys` table and read by GitArena's built-in SSH server during authentication.
+Users add public SSH keys under **Settings** > **SSH keys** for pushing to repositories over SSH. Keys are stored in the `ssh_keys` table and read by GitArena's built-in SSH server during authentication.
 
 See the [SSH architecture page](/architecture/ssh) for how SSH authentication works, and the [API reference](/api-reference/introduction) for the SSH key endpoints.
 
@@ -51,6 +51,6 @@ See the [SSO setup guide](/self-hosting/sso) for configuration steps.
 
 ## Email addresses
 
-Users can have multiple email addresses on their account; one is marked as primary. New addresses require verification before becoming active — GitArena sends a verification link that expires after 24 hours.
+Users manage email addresses under **Settings** > **Emails**. An account can have multiple email addresses; one is marked as primary. New addresses require verification before becoming active — GitArena sends a verification link that expires after 24 hours.
 
 See the [API reference](/api-reference/introduction) for the email endpoints.

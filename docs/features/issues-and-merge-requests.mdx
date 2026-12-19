@@ -15,7 +15,7 @@ You can also press `C` on the issues list to open the new issue form.
 
 | Field | Description |
 |-------|-------------|
-| Title | Required. Up to 256 characters. |
+| Title | Required. Up to 256 characters. Text wrapped in backticks, such as `` `config.toml` ``, renders as inline code wherever the title appears. |
 | Body | Markdown. Supports headings, code blocks, tables, and task lists. |
 | Priority | One of `none`, `low`, `medium`, `high`, or `urgent`. |
 | Labels | One or more labels associated with the repository. Labels have a name, color, and optional description. |
@@ -69,4 +69,4 @@ Because issues use the git-bug wire format, you can read and write issues offlin
 
 ## Merge requests
 
-Merge request list and detail pages exist in the frontend. Full merge request creation, review workflows, diffs, approvals, and merging are not yet implemented.
+Merge request list and detail pages exist in the frontend. As with issues, text wrapped in backticks in a merge request title renders as inline code. Full merge request creation, review workflows, diffs, approvals, and merging are not yet implemented.
