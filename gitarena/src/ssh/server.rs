@@ -1,3 +1,4 @@
+use crate::config::get_setting;
 use crate::database::Pool;
 use crate::git::GitProtocol;
 use crate::git::capabilities::capabilities;
@@ -72,6 +73,7 @@ pub(crate) struct SshHandler {
     upload_pack_v1: UploadPackV1,
 
     operation: Option<SshOperation>,
+    limit: usize,
     buffer: Vec<u8>,
 
     cancelled: bool,
@@ -87,6 +89,7 @@ impl SshHandler {
             version: GitProtocol::V0,
             upload_pack_v1: UploadPackV1::default(),
             operation: None,
+            limit: 0,
             buffer: Vec::new(),
             cancelled: false,
         }
@@ -156,12 +159,16 @@ impl Handler for SshHandler {
             return Ok(Auth::reject());
         }
 
+        let max_push_size_mb: i32 = get_setting("git.max_push_size_mb", &mut tx).await?;
+
         tx.commit().await?;
 
         debug!(?user.id, ?user.username, "ssh key accepted, awaiting signature");
 
         self.user = Some(user);
         self.key = Some(key);
+
+        self.limit = usize::try_from(max_push_size_mb).context("git max push size needs to be positive")?;
         Ok(Auth::Accept)
     }
 
@@ -219,6 +226,21 @@ impl Handler for SshHandler {
         }
 
         if matches!(self.operation, Some(SshOperation::UploadPack(_))) && self.upload_pack_v1.finished() {
+            return Ok(());
+        }
+
+        if self.buffer.len().saturating_add(data.len()) > self.limit.saturating_mul(1_000_000) {
+            self.operation = None;
+            self.cancelled = true;
+
+            self.buffer.clear();
+            self.buffer.shrink_to_fit();
+
+            session.extended_data(channel, 1, format!("error: operation exceeded maximum size of {} MB\n", self.limit))?;
+            session.channel_failure(channel)?;
+            session.exit_status_request(channel, 1)?;
+            session.close(channel)?;
+
             return Ok(());
         }
 
