@@ -8,14 +8,14 @@ import { defineConfig } from "vite";
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export default defineConfig({
-    root: projectRoot,
-    plugins: [react(), tailwindcss()],
-    resolve: {
-        alias: {
-            "@": projectRoot,
-        },
-    },
-    server: {
-        port: 3100,
-    },
+	root: projectRoot,
+	plugins: [react(), tailwindcss()],
+	resolve: {
+		alias: {
+			"@": projectRoot,
+		},
+	},
+	server: {
+		port: 3100,
+	},
 });

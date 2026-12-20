@@ -1,0 +1,4 @@
+gitarena-frontend/components/ui/** linguist-generated
+gitarena-frontend/components/ui/sliding-tab-bar.tsx -linguist-generated
+gitarena-frontend/components/ui/user-avatar.tsx -linguist-generated
+docs/** linguist-documentation

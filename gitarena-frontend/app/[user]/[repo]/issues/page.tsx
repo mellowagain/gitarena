@@ -7,31 +7,31 @@ import { useParams, useRouter } from "next/navigation";
 import { TopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuRadioGroup,
+	DropdownMenuRadioItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-    AlertCircle,
-    Search,
-    ChevronDown,
-    Plus,
-    Circle,
-    CheckCircle2,
-    XCircle,
-    MessageSquare,
-    Inbox,
-    CircleDot,
-    MoreHorizontal,
-    Code,
-    Tag,
-    Trash2,
-    Milestone,
-    Kanban,
+	AlertCircle,
+	Search,
+	ChevronDown,
+	Plus,
+	Circle,
+	CheckCircle2,
+	XCircle,
+	MessageSquare,
+	Inbox,
+	CircleDot,
+	MoreHorizontal,
+	Code,
+	Tag,
+	Trash2,
+	Milestone,
+	Kanban,
 } from "lucide-react";
 import { jsonFetcher, patchJsonFetcher, deleteFetcher } from "@/lib/fetchers";
 import { formatDistanceToNow } from "date-fns";
@@ -45,557 +45,560 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Kbd } from "@/components/ui/kbd";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { LabelBadge } from "@/components/label-badge";
+import { InlineCodeText } from "@/components/inline-code-text";
 
 interface IssueLabel {
-    name: string;
-    color: string;
+	name: string;
+	color: string;
 }
 
 interface IssueListItem {
-    index: number;
-    title: string;
-    status: string;
-    priority: Priority;
-    labels: string[];
-    commentCount: number;
-    authorId: string;
-    authorUsername: string;
-    assigneeIds: string[];
-    assignees: string[];
-    updatedAt: string;
+	index: number;
+	title: string;
+	status: string;
+	priority: Priority;
+	labels: string[];
+	commentCount: number;
+	authorId: string;
+	authorUsername: string;
+	assigneeIds: string[];
+	assignees: string[];
+	updatedAt: string;
 }
 
 interface IssuesResponse {
-    issues: IssueListItem[];
-    total: number;
+	issues: IssueListItem[];
+	total: number;
 }
 
 interface LabelsResponse {
-    labels: IssueLabel[];
+	labels: IssueLabel[];
 }
 
 interface PermissionsResponse {
-    permissions: { manageIssues: boolean };
+	permissions: { manageIssues: boolean };
 }
 
 type ViewId = "all" | "open" | "in_progress" | "closed";
 
 const views: { id: ViewId; label: string; icon: typeof Circle }[] = [
-    { id: "all", label: "All Issues", icon: Inbox },
-    { id: "open", label: "Open", icon: Circle },
-    { id: "in_progress", label: "In Progress", icon: CircleDot },
-    { id: "closed", label: "Closed", icon: CheckCircle2 },
+	{ id: "all", label: "All Issues", icon: Inbox },
+	{ id: "open", label: "Open", icon: Circle },
+	{ id: "in_progress", label: "In Progress", icon: CircleDot },
+	{ id: "closed", label: "Closed", icon: CheckCircle2 },
 ];
 
 function getStatusDisplay(status: string): { Icon: typeof Circle; color: string } {
-    switch (status) {
-        case "open":
-            return { Icon: Circle, color: "text-green-500" };
-        case "in_progress":
-            return { Icon: CircleDot, color: "text-yellow-500" };
-        case "completed":
-            return { Icon: CheckCircle2, color: "text-muted-foreground" };
-        case "not_planned":
-            return { Icon: XCircle, color: "text-muted-foreground" };
-        default:
-            return { Icon: Circle, color: "text-green-500" };
-    }
+	switch (status) {
+		case "open":
+			return { Icon: Circle, color: "text-green-500" };
+		case "in_progress":
+			return { Icon: CircleDot, color: "text-yellow-500" };
+		case "completed":
+			return { Icon: CheckCircle2, color: "text-muted-foreground" };
+		case "not_planned":
+			return { Icon: XCircle, color: "text-muted-foreground" };
+		default:
+			return { Icon: Circle, color: "text-green-500" };
+	}
 }
 
 function IssueRow({
-    issue,
-    labelMap,
-    isSelected,
-    onSelect,
-    user,
-    repo,
-    canManage,
-    onSetStatus,
-    onDelete,
+	issue,
+	labelMap,
+	isSelected,
+	onSelect,
+	user,
+	repo,
+	canManage,
+	onSetStatus,
+	onDelete,
 }: {
-    issue: IssueListItem;
-    labelMap: Map<string, string>;
-    isSelected: boolean;
-    onSelect: () => void;
-    user: string;
-    repo: string;
-    canManage: boolean;
-    onSetStatus: (index: number, status: string) => void;
-    onDelete: (index: number) => void;
+	issue: IssueListItem;
+	labelMap: Map<string, string>;
+	isSelected: boolean;
+	onSelect: () => void;
+	user: string;
+	repo: string;
+	canManage: boolean;
+	onSetStatus: (index: number, status: string) => void;
+	onDelete: (index: number) => void;
 }) {
-    const { Icon: StatusIcon, color: statusColor } = getStatusDisplay(issue.status);
-    const isClosed = issue.status === "completed" || issue.status === "not_planned";
+	const { Icon: StatusIcon, color: statusColor } = getStatusDisplay(issue.status);
+	const isClosed = issue.status === "completed" || issue.status === "not_planned";
 
-    return (
-        <Link
-            href={`/${user}/${repo}/issues/${issue.index}`}
-            onClick={onSelect}
-            className={`group flex items-center gap-2 border-b border-border px-3 py-3 cursor-pointer transition-colors sm:gap-4 sm:px-5 ${
-                isSelected ? "bg-accent" : "hover:bg-accent/50"
-            }`}
-        >
-            <button className="shrink-0 hover:scale-110 transition-transform" onClick={(e) => e.preventDefault()}>
-                <StatusIcon className={`h-[18px] w-[18px] ${statusColor}`} />
-            </button>
+	return (
+		<Link
+			href={`/${user}/${repo}/issues/${issue.index}`}
+			onClick={onSelect}
+			className={`group flex items-center gap-2 border-b border-border px-3 py-3 cursor-pointer transition-colors sm:gap-4 sm:px-5 ${
+				isSelected ? "bg-accent" : "hover:bg-accent/50"
+			}`}
+		>
+			<button className="shrink-0 hover:scale-110 transition-transform" onClick={(e) => e.preventDefault()}>
+				<StatusIcon className={`h-[18px] w-[18px] ${statusColor}`} />
+			</button>
 
-            <PriorityIndicator priority={issue.priority} />
+			<PriorityIndicator priority={issue.priority} />
 
-            <span className="shrink-0 text-sm text-muted-foreground font-mono">#{issue.index}</span>
+			<span className="shrink-0 text-sm text-muted-foreground font-mono">#{issue.index}</span>
 
-            <div className="flex-1 min-w-0 flex items-center gap-2">
-                <span className="truncate">{issue.title}</span>
-                <div className="hidden lg:contents">
-                    {issue.labels.map((name) => {
-                        const color = labelMap.get(name) ?? "#888888";
-                        return <LabelBadge key={name} name={name} color={color} />;
-                    })}
-                </div>
-            </div>
+			<div className="flex-1 min-w-0 flex items-center gap-2">
+				<span className="truncate">
+					<InlineCodeText text={issue.title} />
+				</span>
+				<div className="hidden lg:contents">
+					{issue.labels.map((name) => {
+						const color = labelMap.get(name) ?? "#888888";
+						return <LabelBadge key={name} name={name} color={color} />;
+					})}
+				</div>
+			</div>
 
-            {issue.commentCount > 0 && (
-                <div className="shrink-0 flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <MessageSquare className="h-4 w-4" />
-                    <span>{issue.commentCount}</span>
-                </div>
-            )}
+			{issue.commentCount > 0 && (
+				<div className="shrink-0 flex items-center gap-1.5 text-sm text-muted-foreground">
+					<MessageSquare className="h-4 w-4" />
+					<span>{issue.commentCount}</span>
+				</div>
+			)}
 
-            <div className="hidden shrink-0 w-7 lg:block">
-                {issue.assignees.length > 0 && (
-                    <UserAvatar userId={issue.assigneeIds[0]} username={issue.assignees[0]} size="md" className="size-7" />
-                )}
-            </div>
+			<div className="hidden shrink-0 w-7 lg:block">
+				{issue.assignees.length > 0 && (
+					<UserAvatar userId={issue.assigneeIds[0]} username={issue.assignees[0]} size="md" className="size-7" />
+				)}
+			</div>
 
-            <span className="hidden shrink-0 text-sm text-muted-foreground w-10 text-right lg:block">
-                {formatDistanceToNow(new Date(issue.updatedAt), { locale: shortLocale })}
-            </span>
+			<span className="hidden shrink-0 text-sm text-muted-foreground w-10 text-right lg:block">
+				{formatDistanceToNow(new Date(issue.updatedAt), { locale: shortLocale })}
+			</span>
 
-            {canManage && (
-                <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild>
-                        <button
-                            className="shrink-0 rounded p-1.5 opacity-100 transition-all hover:bg-secondary lg:opacity-0 lg:group-hover:opacity-100"
-                            onClick={(e) => e.preventDefault()}
-                            aria-label="Issue actions"
-                        >
-                            <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                        </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48">
-                        {isClosed ? (
-                            <DropdownMenuItem
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    onSetStatus(issue.index, "open");
-                                }}
-                            >
-                                <Circle className="h-4 w-4 mr-2 text-green-500" />
-                                Reopen
-                            </DropdownMenuItem>
-                        ) : (
-                            <>
-                                {issue.status === "open" && (
-                                    <DropdownMenuItem
-                                        onClick={(e) => {
-                                            e.preventDefault();
-                                            onSetStatus(issue.index, "in_progress");
-                                        }}
-                                    >
-                                        <CircleDot className="h-4 w-4 mr-2 text-yellow-500" />
-                                        Mark as In Progress
-                                    </DropdownMenuItem>
-                                )}
-                                <DropdownMenuItem
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        onSetStatus(issue.index, "completed");
-                                    }}
-                                >
-                                    <CheckCircle2 className="h-4 w-4 mr-2 text-muted-foreground" />
-                                    Close as Completed
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        onSetStatus(issue.index, "not_planned");
-                                    }}
-                                >
-                                    <XCircle className="h-4 w-4 mr-2 text-muted-foreground" />
-                                    Close as Not Planned
-                                </DropdownMenuItem>
-                            </>
-                        )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem
-                            className="text-destructive focus:text-destructive"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                onDelete(issue.index);
-                            }}
-                        >
-                            <Trash2 className="h-4 w-4 mr-2" />
-                            Delete issue
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            )}
-        </Link>
-    );
+			{canManage && (
+				<DropdownMenu modal={false}>
+					<DropdownMenuTrigger asChild>
+						<button
+							className="shrink-0 rounded p-1.5 opacity-100 transition-all hover:bg-secondary lg:opacity-0 lg:group-hover:opacity-100"
+							onClick={(e) => e.preventDefault()}
+							aria-label="Issue actions"
+						>
+							<MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+						</button>
+					</DropdownMenuTrigger>
+					<DropdownMenuContent align="end" className="w-48">
+						{isClosed ? (
+							<DropdownMenuItem
+								onClick={(e) => {
+									e.preventDefault();
+									onSetStatus(issue.index, "open");
+								}}
+							>
+								<Circle className="h-4 w-4 mr-2 text-green-500" />
+								Reopen
+							</DropdownMenuItem>
+						) : (
+							<>
+								{issue.status === "open" && (
+									<DropdownMenuItem
+										onClick={(e) => {
+											e.preventDefault();
+											onSetStatus(issue.index, "in_progress");
+										}}
+									>
+										<CircleDot className="h-4 w-4 mr-2 text-yellow-500" />
+										Mark as In Progress
+									</DropdownMenuItem>
+								)}
+								<DropdownMenuItem
+									onClick={(e) => {
+										e.preventDefault();
+										onSetStatus(issue.index, "completed");
+									}}
+								>
+									<CheckCircle2 className="h-4 w-4 mr-2 text-muted-foreground" />
+									Close as Completed
+								</DropdownMenuItem>
+								<DropdownMenuItem
+									onClick={(e) => {
+										e.preventDefault();
+										onSetStatus(issue.index, "not_planned");
+									}}
+								>
+									<XCircle className="h-4 w-4 mr-2 text-muted-foreground" />
+									Close as Not Planned
+								</DropdownMenuItem>
+							</>
+						)}
+						<DropdownMenuSeparator />
+						<DropdownMenuItem
+							className="text-destructive focus:text-destructive"
+							onClick={(e) => {
+								e.preventDefault();
+								onDelete(issue.index);
+							}}
+						>
+							<Trash2 className="h-4 w-4 mr-2" />
+							Delete issue
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+			)}
+		</Link>
+	);
 }
 
 function IssueRowSkeleton() {
-    return (
-        <div className="flex items-center gap-2 border-b border-border px-3 py-3 sm:gap-4 sm:px-5">
-            <Skeleton className="h-[18px] w-[18px] rounded-full shrink-0" />
-            <Skeleton className="h-4 w-8 shrink-0" />
-            <Skeleton className="h-4 flex-1" />
-            <Skeleton className="h-4 w-10 shrink-0" />
-        </div>
-    );
+	return (
+		<div className="flex items-center gap-2 border-b border-border px-3 py-3 sm:gap-4 sm:px-5">
+			<Skeleton className="h-[18px] w-[18px] rounded-full shrink-0" />
+			<Skeleton className="h-4 w-8 shrink-0" />
+			<Skeleton className="h-4 flex-1" />
+			<Skeleton className="h-4 w-10 shrink-0" />
+		</div>
+	);
 }
 
 export default function IssuesPage() {
-    const params = useParams();
-    const router = useRouter();
-    const user = (params.user ?? params.org) as string;
-    const repo = params.repo as string;
+	const params = useParams();
+	const router = useRouter();
+	const user = (params.user ?? params.org) as string;
+	const repo = params.repo as string;
 
-    const [activeView, setActiveView] = useState<ViewId>("all");
-    const [selectedIssue, setSelectedIssue] = useState<number | null>(null);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [sortBy, setSortBy] = useState<"newest" | "oldest" | "updated" | "priority">("newest");
-    const [sidebarWidth, setSidebarWidth] = useState(320);
-    const [isResizing, setIsResizing] = useState(false);
-    const sidebarRef = useRef<HTMLDivElement>(null);
+	const [activeView, setActiveView] = useState<ViewId>("all");
+	const [selectedIssue, setSelectedIssue] = useState<number | null>(null);
+	const [searchQuery, setSearchQuery] = useState("");
+	const [sortBy, setSortBy] = useState<"newest" | "oldest" | "updated" | "priority">("newest");
+	const [sidebarWidth, setSidebarWidth] = useState(320);
+	const [isResizing, setIsResizing] = useState(false);
+	const sidebarRef = useRef<HTMLDivElement>(null);
 
-    const apiUrl = `/api/repos/${user}/${repo}/issues`;
+	const apiUrl = `/api/repos/${user}/${repo}/issues`;
 
-    const { data, isLoading, mutate } = useSWR<IssuesResponse>(user && repo ? apiUrl : null, jsonFetcher);
-    const { data: labelsData } = useSWR<LabelsResponse>(user && repo ? `/api/repos/${user}/${repo}/labels` : null, jsonFetcher);
-    const { data: permsData } = useSWR<PermissionsResponse>(user && repo ? `/api/repos/${user}/${repo}/permissions` : null, jsonFetcher);
-    const { data: repoMeta } = useSWR<RepoMetadata>(user && repo ? `/api/repos/${user}/${repo}` : null, jsonFetcher);
+	const { data, isLoading, mutate } = useSWR<IssuesResponse>(user && repo ? apiUrl : null, jsonFetcher);
+	const { data: labelsData } = useSWR<LabelsResponse>(user && repo ? `/api/repos/${user}/${repo}/labels` : null, jsonFetcher);
+	const { data: permsData } = useSWR<PermissionsResponse>(user && repo ? `/api/repos/${user}/${repo}/permissions` : null, jsonFetcher);
+	const { data: repoMeta } = useSWR<RepoMetadata>(user && repo ? `/api/repos/${user}/${repo}` : null, jsonFetcher);
 
-    const isArchived = repoMeta?.archivedAt != null;
-    const canManage = (permsData?.permissions.manageIssues ?? false) && !isArchived;
+	const isArchived = repoMeta?.archivedAt != null;
+	const canManage = (permsData?.permissions.manageIssues ?? false) && !isArchived;
 
-    const labelMap = new Map<string, string>((labelsData?.labels ?? []).map((l) => [l.name, l.color]));
+	const labelMap = new Map<string, string>((labelsData?.labels ?? []).map((l) => [l.name, l.color]));
 
-    const allIssues = data?.issues ?? [];
+	const allIssues = data?.issues ?? [];
 
-    const viewFilteredIssues = allIssues.filter((issue) => {
-        if (activeView === "open") return issue.status === "open";
-        if (activeView === "in_progress") return issue.status === "in_progress";
-        if (activeView === "closed") return issue.status === "completed" || issue.status === "not_planned";
-        return true;
-    });
+	const viewFilteredIssues = allIssues.filter((issue) => {
+		if (activeView === "open") return issue.status === "open";
+		if (activeView === "in_progress") return issue.status === "in_progress";
+		if (activeView === "closed") return issue.status === "completed" || issue.status === "not_planned";
+		return true;
+	});
 
-    const filteredIssues = viewFilteredIssues.filter((issue) => {
-        if (searchQuery && !issue.title.toLowerCase().includes(searchQuery.toLowerCase())) {
-            return false;
-        }
-        return true;
-    });
+	const filteredIssues = viewFilteredIssues.filter((issue) => {
+		if (searchQuery && !issue.title.toLowerCase().includes(searchQuery.toLowerCase())) {
+			return false;
+		}
+		return true;
+	});
 
-    const PRIORITY_ORDER: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
+	const PRIORITY_ORDER: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3, none: 4 };
 
-    const sortedIssues = [...filteredIssues].sort((a, b) => {
-        if (sortBy === "oldest") return a.index - b.index;
-        if (sortBy === "updated") return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
-        if (sortBy === "priority") return (PRIORITY_ORDER[a.priority] ?? 4) - (PRIORITY_ORDER[b.priority] ?? 4);
-        return b.index - a.index;
-    });
+	const sortedIssues = [...filteredIssues].sort((a, b) => {
+		if (sortBy === "oldest") return a.index - b.index;
+		if (sortBy === "updated") return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+		if (sortBy === "priority") return (PRIORITY_ORDER[a.priority] ?? 4) - (PRIORITY_ORDER[b.priority] ?? 4);
+		return b.index - a.index;
+	});
 
-    const counts = {
-        all: allIssues.length,
-        open: allIssues.filter((i) => i.status === "open").length,
-        in_progress: allIssues.filter((i) => i.status === "in_progress").length,
-        closed: allIssues.filter((i) => i.status === "completed" || i.status === "not_planned").length,
-    };
+	const counts = {
+		all: allIssues.length,
+		open: allIssues.filter((i) => i.status === "open").length,
+		in_progress: allIssues.filter((i) => i.status === "in_progress").length,
+		closed: allIssues.filter((i) => i.status === "completed" || i.status === "not_planned").length,
+	};
 
-    const startResizing = () => setIsResizing(true);
-    const stopResizing = () => setIsResizing(false);
+	const startResizing = () => setIsResizing(true);
+	const stopResizing = () => setIsResizing(false);
 
-    const handleSetStatus = async (index: number, status: string) => {
-        await patchJsonFetcher(`/api/repos/${user}/${repo}/issues/${index}`, { arg: { status } });
-        await mutate();
-    };
+	const handleSetStatus = async (index: number, status: string) => {
+		await patchJsonFetcher(`/api/repos/${user}/${repo}/issues/${index}`, { arg: { status } });
+		await mutate();
+	};
 
-    const handleDelete = async (index: number) => {
-        await deleteFetcher(`/api/repos/${user}/${repo}/issues/${index}`);
-        await mutate();
-    };
+	const handleDelete = async (index: number) => {
+		await deleteFetcher(`/api/repos/${user}/${repo}/issues/${index}`);
+		await mutate();
+	};
 
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (
-                e.key === "c" &&
-                !e.metaKey &&
-                !e.ctrlKey &&
-                !(e.target instanceof HTMLInputElement) &&
-                !(e.target instanceof HTMLTextAreaElement)
-            ) {
-                router.push(`/${user}/${repo}/issues/new`);
-            }
-        };
-        window.addEventListener("keydown", handleKeyDown);
-        return () => window.removeEventListener("keydown", handleKeyDown);
-    }, [router, user, repo]);
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			if (
+				e.key === "c" &&
+				!e.metaKey &&
+				!e.ctrlKey &&
+				!(e.target instanceof HTMLInputElement) &&
+				!(e.target instanceof HTMLTextAreaElement)
+			) {
+				router.push(`/${user}/${repo}/issues/new`);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [router, user, repo]);
 
-    useEffect(() => {
-        const handleMouseMove = (e: MouseEvent) => {
-            if (!isResizing) {
-                return;
-            }
-            const newWidth = Math.max(240, Math.min(480, e.clientX));
-            setSidebarWidth(newWidth);
-        };
+	useEffect(() => {
+		const handleMouseMove = (e: MouseEvent) => {
+			if (!isResizing) {
+				return;
+			}
+			const newWidth = Math.max(240, Math.min(480, e.clientX));
+			setSidebarWidth(newWidth);
+		};
 
-        if (isResizing) {
-            window.addEventListener("mousemove", handleMouseMove);
-            window.addEventListener("mouseup", stopResizing);
-        }
+		if (isResizing) {
+			window.addEventListener("mousemove", handleMouseMove);
+			window.addEventListener("mouseup", stopResizing);
+		}
 
-        return () => {
-            window.removeEventListener("mousemove", handleMouseMove);
-            window.removeEventListener("mouseup", stopResizing);
-        };
-    }, [isResizing]);
+		return () => {
+			window.removeEventListener("mousemove", handleMouseMove);
+			window.removeEventListener("mouseup", stopResizing);
+		};
+	}, [isResizing]);
 
-    return (
-        <div className="min-h-screen bg-background flex flex-col lg:h-screen lg:overflow-hidden">
-            <TopBar
-                breadcrumb={[{ label: user, href: `/${user}` }, { label: repo, href: `/${user}/${repo}` }, { label: "Issues" }]}
-                navLinks={[
-                    { label: "Code", href: `/${user}/${repo}`, icon: <Code className="h-[18px] w-[18px]" /> },
-                    {
-                        label: "Issues",
-                        href: `/${user}/${repo}/issues`,
-                        icon: <AlertCircle className="h-[18px] w-[18px]" />,
-                        active: true,
-                    },
-                    //{
-                    //    label: "Merge Requests",
-                    //    href: `/${user}/${repo}/merge-requests`,
-                    //    icon: <GitMerge className="h-[18px] w-[18px]" />,
-                    //},
-                ]}
-                hasNotifications
-            />
-            {repoMeta?.archivedAt && <ArchivedBanner archivedAt={repoMeta.archivedAt} />}
+	return (
+		<div className="min-h-screen bg-background flex flex-col lg:h-screen lg:overflow-hidden">
+			<TopBar
+				breadcrumb={[{ label: user, href: `/${user}` }, { label: repo, href: `/${user}/${repo}` }, { label: "Issues" }]}
+				navLinks={[
+					{ label: "Code", href: `/${user}/${repo}`, icon: <Code className="h-[18px] w-[18px]" /> },
+					{
+						label: "Issues",
+						href: `/${user}/${repo}/issues`,
+						icon: <AlertCircle className="h-[18px] w-[18px]" />,
+						active: true,
+					},
+					//{
+					//    label: "Merge Requests",
+					//    href: `/${user}/${repo}/merge-requests`,
+					//    icon: <GitMerge className="h-[18px] w-[18px]" />,
+					//},
+				]}
+				hasNotifications
+			/>
+			{repoMeta?.archivedAt && <ArchivedBanner archivedAt={repoMeta.archivedAt} />}
 
-            <div className="flex flex-1 flex-col min-h-0 lg:flex-row lg:overflow-hidden">
-                <aside
-                    ref={sidebarRef}
-                    className="relative flex w-full shrink-0 flex-col border-b border-border bg-card/30 lg:w-[var(--issues-sidebar-width)] lg:border-r lg:border-b-0"
-                    style={{ "--issues-sidebar-width": `${sidebarWidth}px` } as CSSProperties}
-                >
-                    <div className="p-4">
-                        <InputGroup>
-                            <InputGroupAddon>
-                                <Search />
-                            </InputGroupAddon>
-                            <InputGroupInput
-                                placeholder="Search issues..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                            />
-                        </InputGroup>
-                    </div>
+			<div className="flex flex-1 flex-col min-h-0 lg:flex-row lg:overflow-hidden">
+				<aside
+					ref={sidebarRef}
+					className="relative flex w-full shrink-0 flex-col border-b border-border bg-card/30 lg:w-[var(--issues-sidebar-width)] lg:border-r lg:border-b-0"
+					style={{ "--issues-sidebar-width": `${sidebarWidth}px` } as CSSProperties}
+				>
+					<div className="p-4">
+						<InputGroup>
+							<InputGroupAddon>
+								<Search />
+							</InputGroupAddon>
+							<InputGroupInput
+								placeholder="Search issues..."
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+							/>
+						</InputGroup>
+					</div>
 
-                    <div className="px-3 pb-4 lg:flex-1 lg:overflow-y-auto">
-                        <div className="grid grid-cols-2 gap-1 lg:block lg:space-y-1">
-                            {views.map((view) => {
-                                const Icon = view.icon;
-                                const isActive = activeView === view.id;
-                                return (
-                                    <button
-                                        key={view.id}
-                                        onClick={() => setActiveView(view.id)}
-                                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
-                                            isActive
-                                                ? "bg-accent text-foreground"
-                                                : "text-muted-foreground hover:text-foreground hover:bg-accent/50"
-                                        }`}
-                                    >
-                                        <Icon className="h-[18px] w-[18px] shrink-0" />
-                                        <span className="min-w-0 flex-1 truncate text-left">{view.label}</span>
-                                        <span className="text-sm text-muted-foreground">{counts[view.id]}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
+					<div className="px-3 pb-4 lg:flex-1 lg:overflow-y-auto">
+						<div className="grid grid-cols-2 gap-1 lg:block lg:space-y-1">
+							{views.map((view) => {
+								const Icon = view.icon;
+								const isActive = activeView === view.id;
+								return (
+									<button
+										key={view.id}
+										onClick={() => setActiveView(view.id)}
+										className={`w-full flex items-center gap-3 px-3 py-2 rounded-md transition-colors ${
+											isActive
+												? "bg-accent text-foreground"
+												: "text-muted-foreground hover:text-foreground hover:bg-accent/50"
+										}`}
+									>
+										<Icon className="h-[18px] w-[18px] shrink-0" />
+										<span className="min-w-0 flex-1 truncate text-left">{view.label}</span>
+										<span className="text-sm text-muted-foreground">{counts[view.id]}</span>
+									</button>
+								);
+							})}
+						</div>
+					</div>
 
-                    <div className="hidden px-4 py-4 border-t border-border lg:block">
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                            Issues are stored natively in git using the{" "}
-                            <a
-                                href="https://github.com/git-bug/git-bug"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="underline hover:text-foreground transition-colors"
-                            >
-                                git-bug
-                            </a>{" "}
-                            format and can be accessed offline with the git-bug CLI.
-                        </p>
-                    </div>
+					<div className="hidden px-4 py-4 border-t border-border lg:block">
+						<p className="text-xs text-muted-foreground leading-relaxed">
+							Issues are stored natively in git using the{" "}
+							<a
+								href="https://github.com/git-bug/git-bug"
+								target="_blank"
+								rel="noopener noreferrer"
+								className="underline hover:text-foreground transition-colors"
+							>
+								git-bug
+							</a>{" "}
+							format and can be accessed offline with the git-bug CLI.
+						</p>
+					</div>
 
-                    <div className="hidden px-4 pb-4 border-t border-border pt-4 lg:block">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Kbd>C</Kbd>
-                            <span>New issue</span>
-                        </div>
-                    </div>
+					<div className="hidden px-4 pb-4 border-t border-border pt-4 lg:block">
+						<div className="flex items-center gap-2 text-sm text-muted-foreground">
+							<Kbd>C</Kbd>
+							<span>New issue</span>
+						</div>
+					</div>
 
-                    <div
-                        className="absolute right-0 top-0 bottom-0 hidden w-1 cursor-col-resize hover:bg-ring/50 transition-colors lg:block"
-                        onMouseDown={startResizing}
-                    />
-                </aside>
+					<div
+						className="absolute right-0 top-0 bottom-0 hidden w-1 cursor-col-resize hover:bg-ring/50 transition-colors lg:block"
+						onMouseDown={startResizing}
+					/>
+				</aside>
 
-                <main className="flex w-full min-w-0 flex-col lg:flex-1 lg:overflow-hidden">
-                    <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 shrink-0 sm:px-5">
-                        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
-                            <h2 className="truncate font-medium">{views.find((v) => v.id === activeView)?.label}</h2>
-                            <span className="shrink-0 text-sm text-muted-foreground">
-                                {sortedIssues.length}
-                                <span className="hidden sm:inline"> issues</span>
-                            </span>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-                            <DropdownMenu modal={false}>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="sm" className="h-9 gap-2 text-muted-foreground">
-                                        Sort
-                                        <ChevronDown className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-48">
-                                    <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-                                        <DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
-                                        <DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
-                                        <DropdownMenuRadioItem value="updated">Recently updated</DropdownMenuRadioItem>
-                                        <DropdownMenuRadioItem value="priority">Priority</DropdownMenuRadioItem>
-                                    </DropdownMenuRadioGroup>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+				<main className="flex w-full min-w-0 flex-col lg:flex-1 lg:overflow-hidden">
+					<div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3 shrink-0 sm:px-5">
+						<div className="flex min-w-0 items-center gap-2 sm:gap-3">
+							<h2 className="truncate font-medium">{views.find((v) => v.id === activeView)?.label}</h2>
+							<span className="shrink-0 text-sm text-muted-foreground">
+								{sortedIssues.length}
+								<span className="hidden sm:inline"> issues</span>
+							</span>
+						</div>
+						<div className="flex shrink-0 items-center gap-1 sm:gap-2">
+							<DropdownMenu modal={false}>
+								<DropdownMenuTrigger asChild>
+									<Button variant="ghost" size="sm" className="h-9 gap-2 text-muted-foreground">
+										Sort
+										<ChevronDown className="h-4 w-4" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-48">
+									<DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
+										<DropdownMenuRadioItem value="newest">Newest</DropdownMenuRadioItem>
+										<DropdownMenuRadioItem value="oldest">Oldest</DropdownMenuRadioItem>
+										<DropdownMenuRadioItem value="updated">Recently updated</DropdownMenuRadioItem>
+										<DropdownMenuRadioItem value="priority">Priority</DropdownMenuRadioItem>
+									</DropdownMenuRadioGroup>
+								</DropdownMenuContent>
+							</DropdownMenu>
 
-                            <Link
-                                href={`/${user}/${repo}/labels`}
-                                className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
-                            >
-                                <Tag className="h-4 w-4" />
-                                Labels
-                            </Link>
+							<Link
+								href={`/${user}/${repo}/labels`}
+								className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
+							>
+								<Tag className="h-4 w-4" />
+								Labels
+							</Link>
 
-                            <Link
-                                href={`/${user}/${repo}/milestones`}
-                                className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
-                            >
-                                <Milestone className="h-4 w-4" />
-                                Milestones
-                            </Link>
+							<Link
+								href={`/${user}/${repo}/milestones`}
+								className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
+							>
+								<Milestone className="h-4 w-4" />
+								Milestones
+							</Link>
 
-                            <Link
-                                href={`/${user}/${repo}/issues/board`}
-                                className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
-                                aria-label="Kanban board"
-                            >
-                                <Kanban className="h-4 w-4" />
-                            </Link>
+							<Link
+								href={`/${user}/${repo}/issues/board`}
+								className="hidden items-center gap-2 h-9 px-3 text-sm text-muted-foreground border border-border rounded-md hover:text-foreground hover:bg-accent/50 transition-colors lg:flex"
+								aria-label="Kanban board"
+							>
+								<Kanban className="h-4 w-4" />
+							</Link>
 
-                            <DropdownMenu modal={false}>
-                                <DropdownMenuTrigger asChild>
-                                    <Button
-                                        variant="ghost"
-                                        size="icon-sm"
-                                        className="text-muted-foreground lg:hidden"
-                                        aria-label="More issue links"
-                                    >
-                                        <MoreHorizontal className="h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-44">
-                                    <DropdownMenuItem asChild>
-                                        <Link href={`/${user}/${repo}/labels`}>
-                                            <Tag className="h-4 w-4" />
-                                            Labels
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <Link href={`/${user}/${repo}/milestones`}>
-                                            <Milestone className="h-4 w-4" />
-                                            Milestones
-                                        </Link>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                        <Link href={`/${user}/${repo}/issues/board`}>
-                                            <Kanban className="h-4 w-4" />
-                                            Board
-                                        </Link>
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenu>
+							<DropdownMenu modal={false}>
+								<DropdownMenuTrigger asChild>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										className="text-muted-foreground lg:hidden"
+										aria-label="More issue links"
+									>
+										<MoreHorizontal className="h-4 w-4" />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="w-44">
+									<DropdownMenuItem asChild>
+										<Link href={`/${user}/${repo}/labels`}>
+											<Tag className="h-4 w-4" />
+											Labels
+										</Link>
+									</DropdownMenuItem>
+									<DropdownMenuItem asChild>
+										<Link href={`/${user}/${repo}/milestones`}>
+											<Milestone className="h-4 w-4" />
+											Milestones
+										</Link>
+									</DropdownMenuItem>
+									<DropdownMenuItem asChild>
+										<Link href={`/${user}/${repo}/issues/board`}>
+											<Kanban className="h-4 w-4" />
+											Board
+										</Link>
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
 
-                            {!isArchived && (
-                                <Link href={`/${user}/${repo}/issues/new`}>
-                                    <Button size="sm" className="h-8 w-8 gap-2 px-0 lg:h-9 lg:w-auto lg:px-3">
-                                        <Plus className="h-4 w-4" />
-                                        <span className="sr-only lg:not-sr-only">New Issue</span>
-                                    </Button>
-                                </Link>
-                            )}
-                        </div>
-                    </div>
+							{!isArchived && (
+								<Link href={`/${user}/${repo}/issues/new`}>
+									<Button size="sm" className="h-8 w-8 gap-2 px-0 lg:h-9 lg:w-auto lg:px-3">
+										<Plus className="h-4 w-4" />
+										<span className="sr-only lg:not-sr-only">New Issue</span>
+									</Button>
+								</Link>
+							)}
+						</div>
+					</div>
 
-                    <div className="lg:flex-1 lg:overflow-y-auto">
-                        {isLoading ? (
-                            <div>
-                                {Array.from({ length: 5 }).map((_, i) => (
-                                    <IssueRowSkeleton key={i} />
-                                ))}
-                            </div>
-                        ) : sortedIssues.length > 0 ? (
-                            <div>
-                                {sortedIssues.map((issue) => (
-                                    <IssueRow
-                                        key={issue.index}
-                                        issue={issue}
-                                        labelMap={labelMap}
-                                        isSelected={selectedIssue === issue.index}
-                                        onSelect={() => setSelectedIssue(issue.index)}
-                                        user={user}
-                                        repo={repo}
-                                        canManage={canManage}
-                                        onSetStatus={handleSetStatus}
-                                        onDelete={handleDelete}
-                                    />
-                                ))}
-                            </div>
-                        ) : (
-                            <Empty className="lg:h-full">
-                                <EmptyHeader>
-                                    <EmptyMedia variant="icon">
-                                        <Inbox />
-                                    </EmptyMedia>
-                                    <EmptyTitle>No issues</EmptyTitle>
-                                    <EmptyDescription>Create your first issue to get started</EmptyDescription>
-                                </EmptyHeader>
-                                <EmptyContent>
-                                    {!isArchived && (
-                                        <Button size="sm" asChild>
-                                            <Link href={`/${user}/${repo}/issues/new`}>
-                                                <Plus />
-                                                New Issue
-                                            </Link>
-                                        </Button>
-                                    )}
-                                </EmptyContent>
-                            </Empty>
-                        )}
-                    </div>
-                </main>
-            </div>
-        </div>
-    );
+					<div className="lg:flex-1 lg:overflow-y-auto">
+						{isLoading ? (
+							<div>
+								{Array.from({ length: 5 }).map((_, i) => (
+									<IssueRowSkeleton key={i} />
+								))}
+							</div>
+						) : sortedIssues.length > 0 ? (
+							<div>
+								{sortedIssues.map((issue) => (
+									<IssueRow
+										key={issue.index}
+										issue={issue}
+										labelMap={labelMap}
+										isSelected={selectedIssue === issue.index}
+										onSelect={() => setSelectedIssue(issue.index)}
+										user={user}
+										repo={repo}
+										canManage={canManage}
+										onSetStatus={handleSetStatus}
+										onDelete={handleDelete}
+									/>
+								))}
+							</div>
+						) : (
+							<Empty className="lg:h-full">
+								<EmptyHeader>
+									<EmptyMedia variant="icon">
+										<Inbox />
+									</EmptyMedia>
+									<EmptyTitle>No issues</EmptyTitle>
+									<EmptyDescription>Create your first issue to get started</EmptyDescription>
+								</EmptyHeader>
+								<EmptyContent>
+									{!isArchived && (
+										<Button size="sm" asChild>
+											<Link href={`/${user}/${repo}/issues/new`}>
+												<Plus />
+												New Issue
+											</Link>
+										</Button>
+									)}
+								</EmptyContent>
+							</Empty>
+						)}
+					</div>
+				</main>
+			</div>
+		</div>
+	);
 }

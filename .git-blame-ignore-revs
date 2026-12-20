@@ -1,0 +1,31 @@
+# https://git-scm.com/docs/git-blame#Documentation/git-blame.txt---ignore-revs-fileltfilegt
+# https://docs.github.com/en/repositories/working-with-files/using-files/viewing-a-file#ignore-commits-in-the-blame-view
+
+# switch from spaces to tabs
+1baea3dd6d9cff0ef0c72b7d2f2edf9902f8f58c
+
+# fmt
+0a12a75f667715a37f5ff9efc2a80301657ac93f
+50ec950d541f239848ee29b0c7a5e6353ee67f42
+2b556db461fba58a8f7e1ce3e126c6921c5a8670
+
+# format
+3142e476b3fa61186547648a077ec776c5812ce1
+
+# rustfmt
+9d044b26492c10198d8fb11ae067c69cc569157f
+
+# rustfmt new width
+d161188b2f6da74c843cd42f2f9d79625bc2e10d
+
+# run rustfmt
+21feecef27f5fe455e3247a47f521eb4109faa34
+
+# reformat init migration
+f3ee5c731c07d756092522a5bacad1569f61c00b
+
+# Sort imports in `keys.rs`
+ad1307e050d9ad9ffc7709e6c0374cf1476581fa
+
+# Reorganize imports in blob view
+294efbc2856125049e2cb94ff163e9064f9b3738
