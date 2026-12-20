@@ -84,7 +84,7 @@ impl UploadPackV1 {
                     if self.received_wants {
                         self.have_line(line, repo, hidden_refs, &mut writer).await?;
                     } else {
-                        self.want_line(line)?;
+                        self.want_line(line, repo.object_format())?;
                     }
                 }
                 PacketLineRef::Flush if !self.received_wants => self.end_wants(repo, hidden_refs, &mut writer).await?,
@@ -102,13 +102,13 @@ impl UploadPackV1 {
         Ok(writer.serialize().await?.to_vec())
     }
 
-    fn want_line(&mut self, line: &str) -> Result<()> {
+    fn want_line(&mut self, line: &str, format: git2::ObjectFormat) -> Result<()> {
         let mut parts = line.split(' ');
 
         match (parts.next(), parts.next()) {
             (Some("want"), Some(oid)) => self.fetch.want.push(oid.to_owned()),
             (Some("shallow"), Some(oid)) => {
-                self.fetch.shallow.insert(Oid::from_str(oid)?);
+                self.fetch.shallow.insert(Oid::from_str_ext(oid, format)?);
             }
             (Some("deepen"), Some(depth)) => self.fetch.deepen = Some(depth.parse()?),
             _ => bail!("unexpected line in git-upload-pack want list: {line}"),
@@ -185,7 +185,7 @@ impl UploadPackV1 {
             bail!("unexpected line in git-upload-pack negotiation: {line}");
         };
 
-        let oid = Oid::from_str(oid)?;
+        let oid = Oid::from_str_ext(oid, repo.object_format())?;
 
         if !repo.odb()?.exists(oid) {
             self.got_other = true;
@@ -258,7 +258,7 @@ impl UploadPackV1 {
         }
 
         for want in &self.fetch.want {
-            let object = repo.find_object(Oid::from_str(want)?, None)?;
+            let object = repo.find_object(Oid::from_str_ext(want, repo.object_format())?, None)?;
 
             let Ok(commit) = object.peel_to_commit() else {
                 continue;

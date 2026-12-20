@@ -77,7 +77,7 @@ async fn upload_pack_info_refs(
     };
 
     let body = match version {
-        GitProtocol::V2 => capabilities(Some(service)).await?,
+        GitProtocol::V2 => capabilities(Some(service), &repo).await?,
         GitProtocol::V0 | GitProtocol::V1 => {
             if !privilege::check_access(&repo, user.as_ref(), tx).await? {
                 die!(NOT_FOUND);

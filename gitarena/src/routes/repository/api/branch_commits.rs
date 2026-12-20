@@ -87,7 +87,7 @@ pub(crate) async fn branch_commits(repo: Repository, branch: Branch, query: web:
         let (author_name, author_uid, author_email) = commit.author().try_disassemble(&mut transaction).await;
 
         commits.push(FileCommitInfo {
-            sha1: format!("{}", commit.id()),
+            oid: format!("{}", commit.id()),
             info: CommitInfo {
                 message: commit.message().unwrap_or_default().to_owned(),
                 time: commit.time().seconds(),

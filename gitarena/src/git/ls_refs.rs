@@ -1,5 +1,5 @@
-use crate::git::GitProtocol;
 use crate::git::io::writer::GitWriter;
+use crate::git::{GitProtocol, ObjectFormat};
 
 use core::result::Result as CoreResult;
 use std::collections::HashSet;
@@ -10,7 +10,6 @@ use anyhow::Result;
 use git2::{Error as Git2Error, ErrorCode, ObjectType, Oid, Reference, Repository as Git2Repository};
 use tracing::instrument;
 use tracing::{error, warn};
-
 // TODO: Combine ls_refs and ls_refs_all to be shared (currently some code is duplicated)
 
 // Used by git-upload-pack ref discovery
@@ -116,7 +115,10 @@ pub(crate) async fn build_ref_line(ref_result: CoreResult<Reference<'_>, Git2Err
 }
 
 pub(crate) async fn ls_refs_all(repo: &Git2Repository, service_header: Option<&str>, version: GitProtocol, hidden_refs: &HashSet<String>) -> Result<Bytes> {
-    ls_refs_all_inner(repo, service_header, version, hidden_refs, false, |_| receive_pack_capabilities().to_string()).await
+    ls_refs_all_inner(repo, service_header, version, hidden_refs, false, |_| {
+        receive_pack_capabilities(repo.object_format().into())
+    })
+    .await
 }
 
 pub(crate) async fn ls_refs_all_upload_pack(
@@ -129,7 +131,7 @@ pub(crate) async fn ls_refs_all_upload_pack(
 
     ls_refs_all_inner(repo, service_header, version, hidden_refs, true, |_| {
         let symref = head_symref.as_deref().map(|target| format!(" symref=HEAD:{target}")).unwrap_or_default();
-        upload_pack_v1_capabilities(&symref)
+        upload_pack_v1_capabilities(&symref, repo.object_format().into())
     })
     .await
 }
@@ -195,8 +197,10 @@ async fn ls_refs_all_inner(
     }
 
     if refs.is_empty() {
+        let format: ObjectFormat = repo.object_format().into();
+
         writer
-            .write_text(format!("0000000000000000000000000000000000000000 capabilities^{{}}{}", capabilities("")))
+            .write_text(format!("{} capabilities^{{}}{}", format.null_ref(), capabilities("")))
             .await?;
     }
 
@@ -209,16 +213,16 @@ fn peeled_tag_target(repo: &Git2Repository, oid: Oid) -> Option<Oid> {
     tag.peel(ObjectType::Any).ok().map(|object| object.id())
 }
 
-const fn receive_pack_capabilities() -> &'static str {
-    concat!(
-        "\x00report-status report-status-v2 delete-refs side-band-64k quiet push-options object-format=sha1 agent=git/gitarena-",
+fn receive_pack_capabilities(format: ObjectFormat) -> String {
+    format!(
+        "\x00report-status report-status-v2 delete-refs side-band-64k quiet push-options object-format={format} agent=git/gitarena-{}",
         env!("CARGO_PKG_VERSION")
     )
 }
 
-fn upload_pack_v1_capabilities(symref_cap: &str) -> String {
+fn upload_pack_v1_capabilities(symref_cap: &str, format: ObjectFormat) -> String {
     format!(
-        "\x00multi_ack thin-pack side-band side-band-64k ofs-delta shallow no-progress include-tag multi_ack_detailed no-done{symref_cap} object-format=sha1 agent=git/gitarena-{}",
+        "\x00multi_ack thin-pack side-band side-band-64k ofs-delta shallow no-progress include-tag multi_ack_detailed no-done{symref_cap} object-format={format} agent=git/gitarena-{}",
         env!("CARGO_PKG_VERSION")
     )
 }

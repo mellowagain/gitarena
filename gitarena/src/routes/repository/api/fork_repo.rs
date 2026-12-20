@@ -90,13 +90,14 @@ pub(crate) async fn create_fork(
     }
 
     let new_repo = sqlx::query_as::<_, Repository>(&format!(
-        "insert into repositories (id, {owner_col}, name, description, visibility, forked_from) values ($1, $2, $3, $4, $5, $6) returning *"
+        "insert into repositories (id, {owner_col}, name, description, visibility, format, forked_from) values ($1, $2, $3, $4, $5, $6, $7) returning *"
     ))
     .bind(Uuid::now_v7())
     .bind(target_id)
     .bind(&repo.name)
     .bind(&repo.description)
     .bind(repo.visibility)
+    .bind(repo.format)
     .bind(repo.id)
     .fetch_one(&mut *tx)
     .await?;

@@ -3607,6 +3607,7 @@ dependencies = [
  "gix-error 0.5.2",
  "gix-utils 0.5.2",
  "sha1dc",
+ "sha2 0.11.1",
 ]
 
 [[package]]

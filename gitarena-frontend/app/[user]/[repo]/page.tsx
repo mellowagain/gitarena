@@ -38,6 +38,7 @@ import { ArchivedBanner } from "@/components/archived-banner";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { BranchesResponse } from "@/components/branch-bar";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ObjectFormat } from "@/lib/object-format";
 
 export interface RepoMetadata {
 	id: string;
@@ -48,6 +49,7 @@ export interface RepoMetadata {
 
 	visibility: string;
 	defaultBranch: string;
+	format: ObjectFormat;
 
 	empty: boolean;
 	readme?: string;
@@ -234,6 +236,7 @@ function EmptyRepoContent({ user, repo, meta }: { user: string; repo: string; me
 					repo={repo}
 					description={meta.description}
 					projectId={meta.id}
+					format={meta.format}
 					license={meta.license}
 					topics={[]}
 					languages={meta.languages}
@@ -414,7 +417,7 @@ export function RepoPageContent({
 												<span className="font-medium text-foreground/80 shrink-0">{fileCommit.authorName}</span>
 												<span className="text-muted-foreground/40">·</span>
 												<span className="font-mono text-muted-foreground/60 shrink-0">
-													{fileCommit.sha1.slice(0, 7)}
+													{fileCommit.oid.slice(0, 7)}
 												</span>
 											</div>
 										</div>
@@ -564,6 +567,7 @@ export function RepoPageContent({
 					branch={branch}
 					description={meta.description}
 					projectId={meta.id}
+					format={meta.format}
 					license={meta.license}
 					topics={[]}
 					languages={meta.languages}

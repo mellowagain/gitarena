@@ -52,7 +52,7 @@ const REF_LOCK_FAIL_MODE: Fail = Fail::AfterDurationWithBackoff(Duration::from_s
 pub(crate) async fn process_create_update(ref_update: &RefUpdate, gitoxide_repo: &gix::Repository, store: Arc<Store>, writer: &mut GitWriter) -> Result<()> {
     assert!(ref_update.new.is_some());
 
-    let new_oid = oid::from_hex_str(ref_update.new.as_deref())?;
+    let new_oid = oid::from_hex_str(ref_update.new.as_deref(), gitoxide_repo.object_hash())?;
 
     // # Gitoxide zone
     // The pack file was written by libgit2 before so we can now just search for the entries
@@ -82,7 +82,7 @@ pub(crate) async fn process_create_update(ref_update: &RefUpdate, gitoxide_repo:
         };
 
         let previous_value = if let Some(previous_oid_str) = &ref_update.old {
-            let previous_oid = oid::from_hex_str(Some(previous_oid_str.as_str()))?;
+            let previous_oid = oid::from_hex_str(Some(previous_oid_str.as_str()), gitoxide_repo.object_hash())?;
             let previous_target = Target::Object(previous_oid);
 
             PreviousValue::ExistingMustMatch(previous_target)
@@ -124,7 +124,7 @@ pub(crate) async fn process_delete(ref_update: &RefUpdate, gitoxide_repo: &gix::
     assert!(ref_update.old.is_some());
     assert!(ref_update.new.is_none());
 
-    let object_id = oid::from_hex_str(ref_update.old.as_deref()).map_err(|_| err!(NOT_FOUND, "Ref does not exist"))?;
+    let object_id = oid::from_hex_str(ref_update.old.as_deref(), gitoxide_repo.object_hash()).map_err(|_| err!(NOT_FOUND, "Ref does not exist"))?;
 
     let edits = vec![RefEdit {
         change: Change::Delete {
@@ -231,7 +231,7 @@ pub(crate) async fn execute_receive_pack(
         let tips = updates
             .iter()
             .filter(|update| update.new.is_some())
-            .map(|update| oid::from_hex_str(update.new.as_deref()))
+            .map(|update| oid::from_hex_str(update.new.as_deref(), gitoxide_repo.object_hash()))
             .collect::<Result<Vec<_>>>()?;
 
         let should_scan: bool = {
@@ -418,8 +418,8 @@ async fn write_report_line<S: AsRef<str>>(side_band: bool, writer: &mut GitWrite
 /// returns whether the commit was a force push and the new commits
 #[instrument(err, skip(store))]
 fn classify_push(store: &Arc<Store>, old_hex: Option<&str>, new_hex: &str) -> Result<(bool, Vec<WalkCommit>)> {
-    let old_oid = old_hex.map(|h| oid::from_hex_str(Some(h))).transpose()?;
-    let new_oid = oid::from_hex_str(Some(new_hex))?;
+    let old_oid = old_hex.map(|h| oid::from_hex_str(Some(h), store.object_hash())).transpose()?;
+    let new_oid = oid::from_hex_str(Some(new_hex), store.object_hash())?;
 
     let (found_base, commits) = walk_new_commits(store, old_oid, new_oid);
 

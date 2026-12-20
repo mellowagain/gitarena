@@ -24,7 +24,7 @@ interface BlameResponse {
 }
 
 export interface FileCommit {
-	sha1: string;
+	oid: string;
 	message: string;
 	time: number;
 	authorName: string;

@@ -132,7 +132,7 @@ pub(crate) async fn paged_commits_for_path(repo: &Git2Repository, reference: &st
     let mut rev_walk = repo.revwalk()?;
     rev_walk.set_sorting(Sort::TIME)?;
 
-    match Oid::from_str(reference) {
+    match Oid::from_str_ext(reference, repo.object_format()) {
         Ok(oid) => rev_walk.push(oid)?,
         Err(_) => rev_walk.push_ref(reference)?,
     }
@@ -184,7 +184,7 @@ pub(crate) async fn paged_commits(repo: &Git2Repository, reference: &str, offset
     let sort = if reverse { Sort::TIME | Sort::REVERSE } else { Sort::TIME };
     rev_walk.set_sorting(sort)?;
 
-    match Oid::from_str(reference) {
+    match Oid::from_str_ext(reference, repo.object_format()) {
         Ok(oid) => rev_walk.push(oid)?,
         Err(_) => rev_walk.push_ref(reference)?,
     }
@@ -205,7 +205,7 @@ pub(crate) async fn all_commits(repo: &Git2Repository, reference: &str, limit: u
     let mut rev_walk = repo.revwalk()?;
     rev_walk.set_sorting(Sort::TIME)?;
 
-    match Oid::from_str(reference) {
+    match Oid::from_str_ext(reference, repo.object_format()) {
         Ok(oid) => rev_walk.push(oid)?,
         Err(_) => rev_walk.push_ref(reference)?,
     }

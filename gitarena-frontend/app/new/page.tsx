@@ -37,6 +37,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
+import { type ObjectFormat, objectFormatLabels } from "@/lib/object-format";
 
 const licenses = [
 	{ id: "none", name: "None" },
@@ -68,6 +69,7 @@ interface CreateRepoRequest {
 	namespace: string;
 	readme?: boolean;
 	defaultBranch: string;
+	format: ObjectFormat;
 	license?: string;
 	gitignore?: string;
 }
@@ -112,6 +114,7 @@ function NewRepositoryForm() {
 	const [selectedLicense, setSelectedLicense] = useState("none");
 	const [selectedGitignore, setSelectedGitignore] = useState("none");
 	const [defaultBranch, setDefaultBranch] = useState("main");
+	const [objectFormat, setObjectFormat] = useState<ObjectFormat>("sha1");
 
 	// Debounced values sent to the validate endpoint
 	const [debouncedName, setDebouncedName] = useState("");
@@ -160,6 +163,7 @@ function NewRepositoryForm() {
 				visibility,
 				namespace: selectedNamespace,
 				defaultBranch,
+				format: objectFormat,
 				...(createReadme ? { readme: true } : {}),
 				...(selectedLicense !== "none" ? { license: selectedLicense } : {}),
 				...(selectedGitignore !== "none" ? { gitignore: selectedGitignore } : {}),
@@ -379,6 +383,50 @@ function NewRepositoryForm() {
 										);
 									})}
 								</RadioGroup>
+							</div>
+
+							<div className="space-y-3">
+								<span id="format-label" className="text-sm font-medium">
+									Object format <span className="text-red-500">*</span>
+								</span>
+								<RadioGroup
+									aria-labelledby="format-label"
+									value={objectFormat}
+									onValueChange={(value) => setObjectFormat(value as ObjectFormat)}
+									className="grid-cols-2"
+								>
+									{[
+										{
+											value: "sha1" as ObjectFormat,
+											label: objectFormatLabels.sha1,
+											desc: "Supported by all Git clients",
+										},
+										{
+											value: "sha256" as ObjectFormat,
+											label: objectFormatLabels.sha256,
+											desc: "More secure, requires Git 2.29 or newer",
+										},
+									].map((option) => (
+										<label
+											key={option.value}
+											onClick={() => setObjectFormat(option.value)}
+											className={`flex flex-col items-center gap-2 p-4 rounded-lg border cursor-pointer select-none transition-colors has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50 ${
+												objectFormat === option.value
+													? "border-foreground bg-accent/30"
+													: "border-border hover:bg-accent/20"
+											}`}
+										>
+											<RadioGroupItem value={option.value} className="sr-only" />
+											<span
+												className={`text-sm font-medium ${objectFormat === option.value ? "text-foreground" : "text-muted-foreground"}`}
+											>
+												{option.label}
+											</span>
+											<span className="text-xs text-muted-foreground">{option.desc}</span>
+										</label>
+									))}
+								</RadioGroup>
+								<p className="text-sm text-muted-foreground">Cannot be changed after the repository is created.</p>
 							</div>
 
 							<div className="space-y-3">

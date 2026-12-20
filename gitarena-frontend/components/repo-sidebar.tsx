@@ -36,6 +36,7 @@ import { deleteFetcher, jsonFetcher, postFetcher, postJsonFetcher } from "@/lib/
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { type ObjectFormat, objectFormatLabels } from "@/lib/object-format";
 
 type Release = {
 	tag: string;
@@ -55,6 +56,7 @@ export type RepoSidebarProps = {
 	branch?: string;
 	description: string;
 	projectId: string;
+	format: ObjectFormat;
 	license?: string;
 	websiteUrl?: string;
 	createdAt?: string;
@@ -174,6 +176,7 @@ export function RepoSidebar({
 	branch,
 	description,
 	projectId,
+	format,
 	license,
 	websiteUrl,
 	createdAt,
@@ -450,6 +453,10 @@ export function RepoSidebar({
 						<div className="hidden items-center justify-between text-muted-foreground lg:flex">
 							<span>Size</span>
 							<span className="text-foreground">{prettyBytes(data.size)}</span>
+						</div>
+						<div className="hidden items-center justify-between text-muted-foreground lg:flex">
+							<span>Format</span>
+							<span className="text-foreground">{objectFormatLabels[format]}</span>
 						</div>
 
 						{license && (

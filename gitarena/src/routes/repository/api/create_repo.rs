@@ -1,6 +1,6 @@
 use crate::config::get_optional_setting;
 use crate::die;
-use crate::git::write;
+use crate::git::{ObjectFormat, write};
 use crate::privileges::repo_visibility::RepoVisibility;
 use crate::repository::Repository;
 use crate::routes::repository::api::issues::labels::seed_default_labels;
@@ -84,8 +84,8 @@ pub(crate) async fn create(
         die!(CONFLICT, "Repository name already in use for this namespace");
     }
 
-    let repo: Repository = sqlx::query_as::<_, Repository>(&format!(
-        "insert into repositories (id, {owner_col}, name, description, visibility, default_branch) values ($1, $2, $3, $4, $5, $6) returning *"
+    let repo: Repository = sqlx::query_as(&format!(
+        "insert into repositories (id, {owner_col}, name, description, visibility, default_branch, format) values ($1, $2, $3, $4, $5, $6, $7) returning *"
     ))
     .bind(Uuid::now_v7())
     .bind(owner_id)
@@ -93,6 +93,7 @@ pub(crate) async fn create(
     .bind(description)
     .bind(body.visibility)
     .bind(&body.default_branch)
+    .bind(body.format)
     .fetch_one(&mut *tx)
     .await?;
 
@@ -173,7 +174,9 @@ pub(crate) struct CreateJsonRequest {
     readme: Option<bool>,
     /// Default branch for repository
     default_branch: String,
-    /// Optional: initialioze a LICENSE.txt file with the chosen license
+    /// Object format of the repository. Cannot be changed after creation
+    format: ObjectFormat,
+    /// Optional: initialize a LICENSE.txt file with the chosen license
     #[serde(default)]
     license: Option<String>,
     /// Optional: initialize a .gitignore file with the chosen template

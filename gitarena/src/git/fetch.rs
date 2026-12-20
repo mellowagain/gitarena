@@ -107,7 +107,7 @@ pub(crate) async fn process_haves(repo: &Git2Repository, options: &Fetch) -> Res
     writer.write_text("acknowledgments").await?;
 
     for have in &options.have {
-        let oid = match Oid::from_str(have.as_str()) {
+        let oid = match Oid::from_str_ext(have.as_str(), repo.object_format()) {
             Ok(oid) => oid,
             Err(err) => {
                 warn!(?err, "Invalid OID in have: {have}");
@@ -139,7 +139,11 @@ pub(crate) async fn process_wants(repo: &Git2Repository, options: &Fetch, hidden
     let mut writer = GitWriter::new();
     writer.write_text("packfile").await?;
 
-    let common: Vec<_> = options.have.iter().filter_map(|have| Oid::from_str(have).ok()).collect();
+    let common: Vec<_> = options
+        .have
+        .iter()
+        .filter_map(|have| Oid::from_str_ext(have, repo.object_format()).ok())
+        .collect();
     writer.append(write_pack(repo, options, &common, hidden_refs).await?).await?;
 
     Ok(Some(writer))
@@ -230,7 +234,11 @@ pub(crate) async fn write_pack(repo: &Git2Repository, options: &Fetch, common: &
 
 #[instrument(err, skip(repo, hidden_refs))]
 pub(crate) fn wanted_objects(repo: &Git2Repository, options: &Fetch, hidden_refs: &HashSet<String>) -> Result<WantedObjects> {
-    let wants = options.want.iter().map(|want| Oid::from_str(want)).collect::<Result<Vec<_>, _>>()?;
+    let wants = options
+        .want
+        .iter()
+        .map(|want| Oid::from_str_ext(want, repo.object_format()))
+        .collect::<Result<Vec<_>, _>>()?;
     let reachable = reachable_objects(repo, &wants, hidden_refs)?;
     let mut wanted = WantedObjects::default();
 
