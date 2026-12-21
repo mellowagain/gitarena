@@ -10,9 +10,7 @@ import { findAndReplace } from "mdast-util-find-and-replace";
 import { parse as parseYaml } from "yaml";
 import rehypeRaw from "rehype-raw";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import { gitarenaTheme } from "@/components/code-block";
-import { CodeBlockContent } from "@/components/code-block";
+import { CodeBlockContent, CodeSnippet } from "@/components/code-block";
 import { Checkbox } from "@/components/ui/checkbox";
 import { InlineCode } from "@/components/inline-code-text";
 import { jsonFetcher } from "@/lib/fetchers";
@@ -207,11 +205,7 @@ function Frontmatter({ yaml }: { yaml: string }) {
 	}
 
 	if (typeof data !== "object" || data === null || Array.isArray(data)) {
-		return (
-			<SyntaxHighlighter language="yaml" style={gitarenaTheme} customStyle={codeBlockStyle} PreTag="div">
-				{yaml}
-			</SyntaxHighlighter>
-		);
+		return <CodeSnippet code={yaml} language="yaml" style={codeBlockStyle} />;
 	}
 
 	return (
@@ -301,10 +295,10 @@ export function MarkdownRenderer({
 						frontmatter: ({ children }: { children?: React.ReactNode }) => <Frontmatter yaml={String(children)} />,
 						commitref: ({ hash }: { hash: string }) => <CommitRef hash={hash} user={user} repo={repo} />,
 						mdxesm: ({ children }: { children?: React.ReactNode }) => (
-							<SyntaxHighlighter
+							<CodeSnippet
+								code={String(children)}
 								language="jsx"
-								style={gitarenaTheme}
-								customStyle={{
+								style={{
 									...codeBlockStyle,
 									border: "1px dashed var(--border)",
 									background: "transparent",
@@ -312,10 +306,7 @@ export function MarkdownRenderer({
 									fontSize: "0.8rem",
 									opacity: 0.7,
 								}}
-								PreTag="div"
-							>
-								{String(children)}
-							</SyntaxHighlighter>
+							/>
 						),
 					} as object),
 					h1: ({ children }) => <h1 className="text-2xl font-semibold text-foreground mt-6 first:mt-0 mb-2">{children}</h1>,
@@ -342,14 +333,11 @@ export function MarkdownRenderer({
 						const isBlock = match || String(children).includes("\n");
 						if (isBlock) {
 							return (
-								<SyntaxHighlighter
+								<CodeSnippet
+									code={String(children).replace(/\n$/, "")}
 									language={match ? match[1] : "text"}
-									style={gitarenaTheme}
-									customStyle={codeBlockStyle}
-									PreTag="div"
-								>
-									{String(children).replace(/\n$/, "")}
-								</SyntaxHighlighter>
+									style={codeBlockStyle}
+								/>
 							);
 						}
 						return <InlineCode className="text-foreground">{children}</InlineCode>;

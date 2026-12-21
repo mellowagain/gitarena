@@ -5,13 +5,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 import { format } from "date-fns";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { TopBar } from "@/components/top-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorDisplay } from "@/components/error-display";
 import { HashCopy } from "@/components/hash-copy";
 import { jsonFetcher } from "@/lib/fetchers";
-import { gitarenaTheme, detectLanguage } from "@/components/code-block";
+import { detectLanguage, renderTokens, useHighlightedLines } from "@/components/code-block";
 import {
 	ArrowLeft,
 	GitCommit,
@@ -98,69 +97,39 @@ export interface CommitDetailResponse {
 	files: DiffFile[];
 }
 
-type AstNode =
-	{ type: "text"; value: string } | { type: "element"; tagName: string; properties: { className?: string[] }; children: AstNode[] };
-
-type AstElement = Extract<AstNode, { type: "element" }>;
-
-function renderNode(node: AstNode, stylesheet: Record<string, React.CSSProperties>, i: number): React.ReactNode {
-	if (node.type === "text") {
-		return node.value;
-	}
-	const style = (node.properties?.className ?? []).reduce<React.CSSProperties>(
-		(acc, cls) => ({ ...acc, ...(stylesheet[cls] ?? {}) }),
-		{}
-	);
-	return (
-		<span key={i} style={style}>
-			{node.children.map((child, j) => renderNode(child, stylesheet, j))}
-		</span>
-	);
-}
-
 function HighlightedHunk({ hunk, language }: { hunk: DiffHunk; language: string }) {
 	const content = hunk.lines.map((l) => l.content).join("\n");
+	const lines = useHighlightedLines(content, language);
 
 	return (
-		<SyntaxHighlighter
-			language={language}
-			style={gitarenaTheme}
-			PreTag="div"
-			renderer={({ rows, stylesheet }) => (
-				<>
-					{(rows as AstElement[]).map((row, i) => {
-						const line = hunk.lines[i];
-						if (!line) {
-							return null;
-						}
-						const bg = line.kind === "addition" ? "bg-green-500/8" : line.kind === "deletion" ? "bg-red-500/8" : "";
-						const gutter =
-							line.kind === "addition"
-								? "text-green-500/50"
-								: line.kind === "deletion"
-									? "text-red-500/50"
-									: "text-muted-foreground/40";
-						const sigil = line.kind === "addition" ? "+" : line.kind === "deletion" ? "−" : " ";
-						return (
-							<div key={i} className={`flex font-mono text-xs leading-5 ${bg}`}>
-								<span className={`select-none w-12 px-2 py-0.5 text-right shrink-0 ${gutter} border-r border-border/50`}>
-									{line.oldLineNumber ?? ""}
-								</span>
-								<span className={`select-none w-12 px-2 py-0.5 text-right shrink-0 ${gutter} border-r border-border/50`}>
-									{line.newLineNumber ?? ""}
-								</span>
-								<span className={`select-none w-5 px-1 py-0.5 shrink-0 text-center ${gutter}`}>{sigil}</span>
-								<span className="px-2 py-0.5 whitespace-pre flex-1">
-									{row.children.map((node, j) => renderNode(node, stylesheet, j))}
-								</span>
-							</div>
-						);
-					})}
-				</>
-			)}
-		>
-			{content}
-		</SyntaxHighlighter>
+		<div className="text-foreground">
+			{lines.map((tokens, i) => {
+				const line = hunk.lines[i];
+				if (!line) {
+					return null;
+				}
+				const bg = line.kind === "addition" ? "bg-green-500/8" : line.kind === "deletion" ? "bg-red-500/8" : "";
+				const gutter =
+					line.kind === "addition"
+						? "text-green-500/50"
+						: line.kind === "deletion"
+							? "text-red-500/50"
+							: "text-muted-foreground/40";
+				const sigil = line.kind === "addition" ? "+" : line.kind === "deletion" ? "−" : " ";
+				return (
+					<div key={i} className={`flex font-mono text-xs leading-5 ${bg}`}>
+						<span className={`select-none w-12 px-2 py-0.5 text-right shrink-0 ${gutter} border-r border-border/50`}>
+							{line.oldLineNumber ?? ""}
+						</span>
+						<span className={`select-none w-12 px-2 py-0.5 text-right shrink-0 ${gutter} border-r border-border/50`}>
+							{line.newLineNumber ?? ""}
+						</span>
+						<span className={`select-none w-5 px-1 py-0.5 shrink-0 text-center ${gutter}`}>{sigil}</span>
+						<span className="px-2 py-0.5 whitespace-pre flex-1">{renderTokens(tokens)}</span>
+					</div>
+				);
+			})}
+		</div>
 	);
 }
 
