@@ -210,7 +210,7 @@ function EmptyRepoContent({ user, repo, meta }: { user: string; repo: string; me
 								<TabsContent value="create">
 									<div className="rounded-md border border-border bg-muted/50 p-4 font-mono text-sm leading-relaxed space-y-0.5">
 										<div>echo &quot;# {repo}&quot; &gt;&gt; README.md</div>
-										<div>git init</div>
+										<div>git init --object-format={meta.format}</div>
 										<div>git add README.md</div>
 										<div>git commit -m &quot;initial commit&quot;</div>
 										<div>git branch -M {branch}</div>

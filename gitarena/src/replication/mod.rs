@@ -76,7 +76,11 @@ impl AsyncRunnable for ImportTask {
             .await
             .fang()?;
 
-        init_zoekt_config(&self.target, &mut tx).await.fang()?;
+        let target = Repository::find_by_id(self.target.id, &mut tx).await.ok_or_else(|| FangError {
+            description: "imported repository no longer exists".to_string(),
+        })?;
+
+        init_zoekt_config(&target, &mut tx).await.fang()?;
 
         tx.commit().await.fang()?;
         Ok(())
