@@ -1,4 +1,5 @@
 use crate::events::{Event, EventClass, Subject};
+use crate::git::ObjectFormat;
 use crate::issue::{IssueCache, IssueCommentCache, IssueStatus};
 use crate::mail::Email;
 use crate::organization::{OrgMember, OrgRole, Organization};
@@ -361,6 +362,7 @@ impl Modify for CookieAuth {
         CreateTokenRequest,
         CreateTokenResponse,
         UpdateTokenRequest,
+        ObjectFormat,
     )),
     modifiers(&CookieAuth),
     tags(

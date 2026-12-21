@@ -32,9 +32,9 @@ pub(crate) struct SignatureInfo {
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct CommitMeta {
-    /// Full SHA-1 hex
+    /// Full commit OID
     oid: String,
-    /// Abbreviated SHA-1 hex (7 chars)
+    /// Abbreviated commit OID (7 chars)
     short_oid: String,
     /// First line of the commit message
     message: String,
@@ -45,7 +45,7 @@ pub(crate) struct CommitMeta {
     author: SignatureInfo,
     /// Committer (who committed the code)
     committer: SignatureInfo,
-    /// Parent commit OIDs (full SHA-1 hex)
+    /// Full parent commit OIDs
     parents: Vec<String>,
 }
 
@@ -158,7 +158,7 @@ pub(crate) struct CommitDetailResponse {
     params(
         ("namespace" = String, Path, description = "Repository namespace (user or organization)"),
         ("repository" = String, Path, description = "Repository name"),
-        ("oid" = String, Path, description = "Full or abbreviated commit SHA-1"),
+        ("oid" = String, Path, description = "Full or abbreviated commit OID"),
     ),
     responses(
         (status = 200, description = "Commit detail with structured diff", body = CommitDetailResponse),

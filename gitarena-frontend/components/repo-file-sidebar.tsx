@@ -40,7 +40,7 @@ interface BranchFile {
 }
 
 export interface FileCommitInfo {
-	sha1: string;
+	oid: string;
 	message: string;
 	time: number;
 	authorName: string;
@@ -129,11 +129,11 @@ function RepoFileSidebarCommitInfo({ user, repo, branch }: { user: string; repo:
 				</div>
 				<div className="flex items-center gap-2 mt-1 text-xs">
 					<Link
-						href={`/${user}/${repo}/commit/${commit.sha1}`}
+						href={`/${user}/${repo}/commit/${commit.oid}`}
 						className="font-mono hover:text-foreground transition-colors flex items-center gap-1"
 					>
 						<GitCommit className="h-3.5 w-3.5" />
-						{commit.sha1.slice(0, 7)}
+						{commit.oid.slice(0, 7)}
 					</Link>
 					<span className="ml-auto">
 						{formatDistanceToNowStrict(new Date(commit.time * 1000), { addSuffix: true, locale: shortLocale })}

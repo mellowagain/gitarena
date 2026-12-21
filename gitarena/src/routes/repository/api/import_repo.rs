@@ -10,6 +10,7 @@ use crate::utils::identifiers::{is_fs_legal, is_reserved_repo_name, is_valid};
 use crate::{die, err};
 
 use crate::events::Event;
+use crate::git::ObjectFormat;
 use crate::meili::MeiliClient;
 use actix_web::{HttpRequest, HttpResponse, Responder, web};
 use anyhow::{Context, Result};
@@ -17,7 +18,6 @@ use fang::{AsyncQueue, AsyncQueueable, AsyncRunnable};
 use gitarena_macros::route;
 use serde::Deserialize;
 use serde_json::json;
-use std::mem::DropGuard;
 use tracing::info;
 use url::Url;
 use utoipa::ToSchema;
@@ -119,18 +119,19 @@ pub(crate) async fn import(
         die!(CONFLICT, "Repository name already in use for this namespace");
     }
 
+    // were setting to object format sha1 here but in the import task it then gets updated to the actual repos format
     let repo = sqlx::query_as::<_, Repository>(&format!(
-        "insert into repositories (id, {owner_col}, name, description, visibility) values ($1, $2, $3, $4, $5) returning *"
+        "insert into repositories (id, {owner_col}, name, description, visibility, format) values ($1, $2, $3, $4, $5, $6) returning *"
     ))
     .bind(Uuid::now_v7())
     .bind(owner_id)
     .bind(name)
     .bind(description)
     .bind(body.visibility)
+    .bind(ObjectFormat::Sha1)
     .fetch_one(&mut *tx)
     .await?;
 
-    let repo_dir = repo.create_fs(&mut tx).await?;
     seed_default_labels(repo.id, &mut tx).await?;
 
     let task = ImportTask {
@@ -160,7 +161,6 @@ pub(crate) async fn import(
     .await?;
 
     tx.commit().await?;
-    DropGuard::dismiss(repo_dir);
 
     repo.index_meili(&meili_client).await;
 

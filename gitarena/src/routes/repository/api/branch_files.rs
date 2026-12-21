@@ -1,5 +1,4 @@
 use crate::err;
-use crate::git::GIT_HASH_KIND;
 use crate::git::history::batch_last_commits;
 use crate::git::utils::{read_blob_content, repo_files_at_ref};
 use crate::prelude::LibGit2SignatureExtensions;
@@ -72,8 +71,8 @@ pub(crate) struct CommitInfo {
 #[derive(Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct FileCommitInfo {
-    /// SHA1 hash of the commit
-    pub(crate) sha1: String,
+    /// Commit OID
+    pub(crate) oid: String,
     #[serde(flatten)]
     #[schema(inline)]
     pub(crate) info: CommitInfo,
@@ -241,7 +240,7 @@ pub(crate) async fn branch_files(repo: Repository, branch: Branch, db_pool: web:
             Some(
                 read_blob_content(entry.entry_oid.as_ref(), store.clone())
                     .await
-                    .unwrap_or_else(|_| ObjectId::null(GIT_HASH_KIND).to_string()),
+                    .unwrap_or_else(|_| ObjectId::null(gitoxide_repo.object_hash()).to_string()),
             )
         } else {
             None
@@ -252,7 +251,7 @@ pub(crate) async fn branch_files(repo: Repository, branch: Branch, db_pool: web:
             file_name: entry.file_name,
             submodule_target_oid,
             commit: FileCommitInfo {
-                sha1: format!("{commit_oid}"),
+                oid: format!("{commit_oid}"),
                 info: info.clone(),
             },
         });

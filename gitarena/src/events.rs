@@ -203,6 +203,7 @@ impl EventClass {
             "repo.archived" => EventClass::Activity,
             "repo.unarchived" => EventClass::Activity,
             "repo.forked" => EventClass::Activity,
+            "repo.imported" => EventClass::Activity,
             "repo.mirrored" => EventClass::Activity,
             _ if event.starts_with("org.") => EventClass::Activity,
             _ if event.starts_with("star.") => EventClass::Activity,

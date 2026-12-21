@@ -34,7 +34,7 @@ function CommitRow({ commit, user, repo }: { commit: FileCommitInfo; user: strin
 	const body = lines.slice(1).join("\n").trim();
 	const hasBody = body.length > 0;
 
-	const shortHash = commit.sha1.slice(0, 7);
+	const shortHash = commit.oid.slice(0, 7);
 	const relativeDate = formatDistanceToNow(new Date(commit.time * 1000), { addSuffix: true, includeSeconds: true });
 
 	return (
@@ -46,7 +46,7 @@ function CommitRow({ commit, user, repo }: { commit: FileCommitInfo; user: strin
 			<div className="flex items-start gap-3">
 				<div className="flex-1 min-w-0">
 					<div className="flex items-center gap-2 flex-wrap mb-0.5">
-						<Link href={`/${user}/${repo}/commit/${commit.sha1}`} className="text-sm font-medium hover:underline leading-snug">
+						<Link href={`/${user}/${repo}/commit/${commit.oid}`} className="text-sm font-medium hover:underline leading-snug">
 							{subject}
 						</Link>
 						{hasBody && (
@@ -77,14 +77,14 @@ function CommitRow({ commit, user, repo }: { commit: FileCommitInfo; user: strin
 
 				<div className="flex items-center gap-2 shrink-0 mt-0.5">
 					<Link
-						href={`/${user}/${repo}/tree/${commit.sha1}`}
+						href={`/${user}/${repo}/tree/${commit.oid}`}
 						title="Browse repository at this commit"
 						className="flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground border border-border rounded-md hover:bg-accent/50 hover:text-foreground transition-colors whitespace-nowrap"
 					>
 						<FolderOpen className="h-3.5 w-3.5" />
 						Browse
 					</Link>
-					<HashCopy shortHash={shortHash} fullHash={commit.sha1} />
+					<HashCopy shortHash={shortHash} fullHash={commit.oid} />
 				</div>
 			</div>
 		</Collapsible>
@@ -270,7 +270,7 @@ export default function CommitsPage() {
 
 									<div className="space-y-3">
 										{groupCommits.map((commit) => (
-											<CommitRow key={commit.sha1} commit={commit} user={user} repo={repo} />
+											<CommitRow key={commit.oid} commit={commit} user={user} repo={repo} />
 										))}
 									</div>
 								</div>

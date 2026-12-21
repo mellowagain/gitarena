@@ -403,7 +403,7 @@ impl Handler for SshHandler {
                         tx.commit().await?;
 
                         match version {
-                            GitProtocol::V2 => capabilities(None).await,
+                            GitProtocol::V2 => capabilities(None, &repo_clone).await,
                             GitProtocol::V0 | GitProtocol::V1 => ls_refs_all_upload_pack(&git2repo, None, version, &hidden_refs).await,
                         }
                     })

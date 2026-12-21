@@ -15,6 +15,7 @@ use std::sync::Arc;
 
 use crate::database::Database;
 use crate::database::Pool;
+use crate::git::ObjectFormat;
 use crate::meili::{MeiliClient, REPOS_MEILI_INDEX};
 use crate::zoekt::init_zoekt_config;
 use actix_web::dev::Payload;
@@ -56,6 +57,8 @@ pub(crate) struct Repository {
     pub(crate) visibility: RepoVisibility,
     /// Default branch
     pub(crate) default_branch: String,
+    /// Object format
+    pub(crate) format: ObjectFormat,
     /// Auto-detected license name
     pub(crate) license: Option<String>,
     /// Auto-detected programming language stats of the main branch in the format of (Language, Byte count).
@@ -106,6 +109,11 @@ impl Repository {
         let mut init_ops = RepositoryInitOptions::new();
         init_ops.initial_head(self.default_branch.as_str());
         init_ops.bare(true);
+
+        match self.format {
+            ObjectFormat::Sha1 => init_ops.object_format(git2::ObjectFormat::Sha1),
+            ObjectFormat::Sha256 => init_ops.object_format(git2::ObjectFormat::Sha256),
+        };
 
         let base_dir: String = get_setting("repositories.base_dir", tx).await?;
         let path = remove_dir_on_drop(self.get_fs_path(tx).await?, &base_dir);

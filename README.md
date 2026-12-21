@@ -18,6 +18,8 @@ To see a demo, you may browse the source code of GitArena itself on my hosted Gi
   - [x] Git Protocol v0
   - [x] Git Protocol v1
   - [x] Git Protocol v2
+  - [x] SHA-1
+  - [x] SHA-256
 - [x] Repository management
   - [x] Create
   - [x] Fork

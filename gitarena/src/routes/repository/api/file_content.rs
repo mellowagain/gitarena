@@ -106,7 +106,7 @@ pub(crate) async fn file_content(repo: Repository, branch: Branch, uri: web::Pat
         is_binary,
         is_truncated,
         commit: FileCommitInfo {
-            sha1: format!("{commit_oid}"),
+            oid: format!("{commit_oid}"),
             info: CommitInfo {
                 message: commit.message().unwrap_or_default().to_owned(),
                 time: commit.time().seconds(),

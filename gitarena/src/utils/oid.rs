@@ -1,7 +1,5 @@
-use crate::git::GIT_HASH_KIND;
-
 use anyhow::{Result, anyhow};
-use gix::hash::ObjectId;
+use gix::hash::{Kind, ObjectId};
 
 /// Normalizes an Git object id string.
 ///
@@ -25,7 +23,7 @@ use gix::hash::ObjectId;
 /// ```
 pub(crate) fn normalize_str(option: Option<&str>) -> Option<&str> {
     match option {
-        Some("0000000000000000000000000000000000000000") => None,
+        Some("0000000000000000000000000000000000000000" | "0000000000000000000000000000000000000000000000000000000000000000") => None,
         _ => option,
     }
 }
@@ -50,7 +48,7 @@ pub(crate) fn normalize_str(option: Option<&str>) -> Option<&str> {
 /// ```
 ///
 /// [oid]: git_hash::ObjectId
-pub(crate) fn from_hex_str(option: Option<&str>) -> Result<ObjectId> {
+pub(crate) fn from_hex_str(option: Option<&str>, kind: Kind) -> Result<ObjectId> {
     match option {
         Some(oid) => {
             if oid.chars().all(|c| c.is_ascii_hexdigit()) {
@@ -59,6 +57,6 @@ pub(crate) fn from_hex_str(option: Option<&str>) -> Result<ObjectId> {
                 Err(anyhow!("Input string is not hexadecimal: {oid}"))
             }
         }
-        None => Ok(ObjectId::null(GIT_HASH_KIND)),
+        None => Ok(ObjectId::null(kind)),
     }
 }

@@ -38,6 +38,7 @@ import { ArchivedBanner } from "@/components/archived-banner";
 import { UserAvatar } from "@/components/ui/user-avatar";
 import type { BranchesResponse } from "@/components/branch-bar";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { ObjectFormat } from "@/lib/object-format";
 
 export interface RepoMetadata {
 	id: string;
@@ -48,6 +49,7 @@ export interface RepoMetadata {
 
 	visibility: string;
 	defaultBranch: string;
+	format: ObjectFormat;
 
 	empty: boolean;
 	readme?: string;
@@ -208,7 +210,7 @@ function EmptyRepoContent({ user, repo, meta }: { user: string; repo: string; me
 								<TabsContent value="create">
 									<div className="rounded-md border border-border bg-muted/50 p-4 font-mono text-sm leading-relaxed space-y-0.5">
 										<div>echo &quot;# {repo}&quot; &gt;&gt; README.md</div>
-										<div>git init</div>
+										<div>git init --object-format={meta.format}</div>
 										<div>git add README.md</div>
 										<div>git commit -m &quot;initial commit&quot;</div>
 										<div>git branch -M {branch}</div>
@@ -234,6 +236,7 @@ function EmptyRepoContent({ user, repo, meta }: { user: string; repo: string; me
 					repo={repo}
 					description={meta.description}
 					projectId={meta.id}
+					format={meta.format}
 					license={meta.license}
 					topics={[]}
 					languages={meta.languages}
@@ -414,7 +417,7 @@ export function RepoPageContent({
 												<span className="font-medium text-foreground/80 shrink-0">{fileCommit.authorName}</span>
 												<span className="text-muted-foreground/40">·</span>
 												<span className="font-mono text-muted-foreground/60 shrink-0">
-													{fileCommit.sha1.slice(0, 7)}
+													{fileCommit.oid.slice(0, 7)}
 												</span>
 											</div>
 										</div>
@@ -564,6 +567,7 @@ export function RepoPageContent({
 					branch={branch}
 					description={meta.description}
 					projectId={meta.id}
+					format={meta.format}
 					license={meta.license}
 					topics={[]}
 					languages={meta.languages}
