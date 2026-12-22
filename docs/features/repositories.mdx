@@ -11,7 +11,22 @@ Repositories are the core of GitArena. Each repository stores a bare git clone o
   <img src="/readme_screenshots/new-repo.png" alt="Create new repository form" />
 </Frame>
 
-Users create repositories at `/new`. The form accepts a name, an optional description, and visibility (public or private). On submit, the backend creates the database record and initializes a bare git repository on disk at the configured repositories path.
+Users create repositories at `/new`. The form accepts a name, an optional description, visibility (public or private), and an [object format](#object-format). On submit, the backend creates the database record and initializes a bare git repository on disk at the configured repositories path.
+
+## Object format
+
+Each repository uses one of two git object formats, which sets the hash function for commits, trees, and other objects:
+
+| Format | Description |
+|--------|-------------|
+| SHA-1 | The default. Supported by all git clients. |
+| SHA-256 | Uses longer, more secure object IDs. Requires git 2.29 or newer. |
+
+Choose the format under **Object format** when you create a repository at `/new`. In the API, pass `format` as `sha1` or `sha256` when you create a repository. You cannot change the format after the repository is created.
+
+Imported repositories keep the format of the source repository. Forks use the same format as the repository they were forked from. Repositories created before SHA-256 support use SHA-1.
+
+The repository sidebar shows the format next to the repository size. GitArena advertises the format to git clients as the `object-format` capability over smart HTTP and SSH, so git clients detect it when they clone.
 
 ## Importing a repository
 
@@ -19,7 +34,7 @@ Users create repositories at `/new`. The form accepts a name, an optional descri
   <img src="/readme_screenshots/import-repo.png" alt="Import repository form" />
 </Frame>
 
-GitArena can import an existing repository from a remote URL at `/import`. The import is non-blocking: the HTTP response returns immediately while an in-process fang worker clones the repository in the background.
+GitArena can import an existing repository from a remote URL at `/import`. The import is non-blocking: the HTTP response returns immediately while an in-process fang worker clones the repository in the background. When the clone finishes, GitArena records the source repository's [object format](#object-format).
 
 ## Repository view
 
@@ -82,7 +97,7 @@ Star counts are included in repository metadata and the backend exposes star end
 
 The backend exposes `POST /api/repo/{namespace}/{repository}/fork`. The current frontend does not yet include a fork flow.
 
-A fork copies the repository's git data but not its issues. GitArena removes the `refs/bugs/*` and `refs/identities/*` refs from the fork, so the fork starts with an empty issue tracker. See [git-bug compatibility](/features/git-bug-compatibility) for how issues are stored.
+A fork copies the repository's git data and object format, but not its issues. GitArena removes the `refs/bugs/*` and `refs/identities/*` refs from the fork, so the fork starts with an empty issue tracker. See [git-bug compatibility](/features/git-bug-compatibility) for how issues are stored.
 
 ## API
 
