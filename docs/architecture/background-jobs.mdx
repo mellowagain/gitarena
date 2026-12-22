@@ -35,6 +35,9 @@ Repository imports use `ImportTask` in `gitarena/src/replication/mod.rs`.
   <Step title="Clone in the queue">
     A general queue worker runs a bare `git2::build::RepoBuilder` clone into the repository filesystem path.
   </Step>
+  <Step title="Record the object format">
+    The backend creates the repository record as SHA-1. After the clone, the task updates the record to the object format of the cloned repository and sets up the repository's Zoekt index configuration.
+  </Step>
   <Step title="Retry on failure">
     The import task can retry up to three times before fang marks it as failed.
   </Step>
