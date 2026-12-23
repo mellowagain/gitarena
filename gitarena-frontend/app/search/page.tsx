@@ -300,17 +300,17 @@ function highlightFragmentsOverTokens(tokens: ThemedToken[], fragments: LineFrag
 	}
 
 	const fullText = tokens.map((token) => token.content).join("");
-	const sorted = [...fragments].sort((a, b) => a.Offset - b.Offset);
+	const sorted = [...fragments].sort((a, b) => a.LineOffset - b.LineOffset);
 
 	// Build intervals: [start, end, isHighlight]
 	const intervals: { start: number; end: number; highlight: boolean }[] = [];
 	let cursor = 0;
 	for (const frag of sorted) {
-		if (frag.Offset > cursor) {
-			intervals.push({ start: cursor, end: frag.Offset, highlight: false });
+		if (frag.LineOffset > cursor) {
+			intervals.push({ start: cursor, end: frag.LineOffset, highlight: false });
 		}
-		intervals.push({ start: frag.Offset, end: frag.Offset + frag.MatchLength, highlight: true });
-		cursor = frag.Offset + frag.MatchLength;
+		intervals.push({ start: frag.LineOffset, end: frag.LineOffset + frag.MatchLength, highlight: true });
+		cursor = frag.LineOffset + frag.MatchLength;
 	}
 	if (cursor < fullText.length) {
 		intervals.push({ start: cursor, end: fullText.length, highlight: false });

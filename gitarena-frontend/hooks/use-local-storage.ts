@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 const LOCAL_STORAGE_EVENT = "localstoragechange";
+const unsavedValues = new Map<string, string>();
 
 function subscribe(callback: () => void) {
 	window.addEventListener("storage", callback);
@@ -24,7 +25,7 @@ function readFromStorage(key: string): string | null {
 export function useLocalStorage<T>(key: string, defaultValue: T): [T, (value: T) => void] {
 	const stored = useSyncExternalStore(
 		subscribe,
-		() => readFromStorage(key),
+		() => unsavedValues.get(key) ?? readFromStorage(key),
 		() => null
 	);
 
@@ -42,10 +43,12 @@ export function useLocalStorage<T>(key: string, defaultValue: T): [T, (value: T)
 
 	const set = useCallback(
 		(newValue: T) => {
+			const serialized = JSON.stringify(newValue);
 			try {
-				localStorage.setItem(key, JSON.stringify(newValue));
+				localStorage.setItem(key, serialized);
+				unsavedValues.delete(key);
 			} catch {
-				// ignore storage errors
+				unsavedValues.set(key, serialized);
 			}
 			window.dispatchEvent(new Event(LOCAL_STORAGE_EVENT));
 		},
