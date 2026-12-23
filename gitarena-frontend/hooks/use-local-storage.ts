@@ -6,10 +6,18 @@ const LOCAL_STORAGE_EVENT = "localstoragechange";
 const unsavedValues = new Map<string, string>();
 
 function subscribe(callback: () => void) {
-	window.addEventListener("storage", callback);
+	const onStorage = (event: StorageEvent) => {
+		if (event.key === null) {
+			unsavedValues.clear();
+		} else {
+			unsavedValues.delete(event.key);
+		}
+		callback();
+	};
+	window.addEventListener("storage", onStorage);
 	window.addEventListener(LOCAL_STORAGE_EVENT, callback);
 	return () => {
-		window.removeEventListener("storage", callback);
+		window.removeEventListener("storage", onStorage);
 		window.removeEventListener(LOCAL_STORAGE_EVENT, callback);
 	};
 }

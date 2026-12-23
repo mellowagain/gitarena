@@ -198,6 +198,24 @@ const MOCK_MRS = [
 
 // ── Syntax-highlighted match rendering ─────────────────────────────────────────
 
+interface HighlightRange {
+	start: number;
+	end: number;
+}
+
+function decodeUtf8(binary: string): string {
+	return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+}
+
+function decodeLines(encoded: string): string[] {
+	if (!encoded) {
+		return [];
+	}
+	return decodeUtf8(atob(encoded))
+		.replace(/\r?\n$/, "")
+		.split(/\r?\n/);
+}
+
 /**
  * Merges adjacent/overlapping LineMatches into groups so they render as one block.
  * Two matches are merged if the end of one's range (including after-context) overlaps
@@ -213,11 +231,11 @@ function groupLineMatches(matches: LineMatch[]): LineMatch[][] {
 	for (let i = 1; i < sorted.length; i++) {
 		const prev = groups[groups.length - 1];
 		const lastMatch = prev[prev.length - 1];
-		const lastAfterCount = lastMatch.After ? atob(lastMatch.After).split("\n").filter(Boolean).length : 0;
+		const lastAfterCount = decodeLines(lastMatch.After).length;
 		const lastEnd = lastMatch.LineNumber + lastAfterCount;
 
 		const curr = sorted[i];
-		const currBeforeCount = curr.Before ? atob(curr.Before).split("\n").filter(Boolean).length : 0;
+		const currBeforeCount = decodeLines(curr.Before).length;
 		const currStart = curr.LineNumber - currBeforeCount;
 
 		if (currStart <= lastEnd + 1) {
@@ -231,37 +249,32 @@ function groupLineMatches(matches: LineMatch[]): LineMatch[][] {
 
 function HighlightedMatchGroup({ matches, fileName }: { matches: LineMatch[]; fileName: string }) {
 	// Build a deduplicated list of lines with metadata
-	const lineEntries: { lineNum: number; text: string; isMatch: boolean; fragments?: LineFragment[] }[] = [];
-	const seenLines = new Set<number>();
+	const linesByNumber = new Map<number, { text: string; highlights?: HighlightRange[] }>();
 
 	for (const match of matches) {
 		const line = atob(match.Line);
-		const beforeLines = match.Before ? atob(match.Before).split("\n").filter(Boolean) : [];
-		const afterLines = match.After ? atob(match.After).split("\n").filter(Boolean) : [];
+		const beforeLines = decodeLines(match.Before);
+		const contextLines = [
+			...beforeLines.map((text, k) => ({ lineNum: match.LineNumber - beforeLines.length + k, text })),
+			...decodeLines(match.After).map((text, k) => ({ lineNum: match.LineNumber + k + 1, text })),
+		];
 
-		for (let k = 0; k < beforeLines.length; k++) {
-			const num = match.LineNumber - (beforeLines.length - k);
-			if (!seenLines.has(num)) {
-				seenLines.add(num);
-				lineEntries.push({ lineNum: num, text: beforeLines[k], isMatch: false });
+		for (const { lineNum, text } of contextLines) {
+			if (!linesByNumber.has(lineNum)) {
+				linesByNumber.set(lineNum, { text });
 			}
 		}
 
-		if (!seenLines.has(match.LineNumber)) {
-			seenLines.add(match.LineNumber);
-			lineEntries.push({ lineNum: match.LineNumber, text: line, isMatch: true, fragments: match.LineFragments });
-		}
-
-		for (let k = 0; k < afterLines.length; k++) {
-			const num = match.LineNumber + k + 1;
-			if (!seenLines.has(num)) {
-				seenLines.add(num);
-				lineEntries.push({ lineNum: num, text: afterLines[k], isMatch: false });
-			}
-		}
+		linesByNumber.set(match.LineNumber, {
+			text: decodeUtf8(line).replace(/\r?\n$/, ""),
+			highlights: match.LineFragments.map(({ LineOffset, MatchLength }) => ({
+				start: decodeUtf8(line.slice(0, LineOffset)).length,
+				end: decodeUtf8(line.slice(0, LineOffset + MatchLength)).length,
+			})),
+		});
 	}
 
-	lineEntries.sort((a, b) => a.lineNum - b.lineNum);
+	const lineEntries = [...linesByNumber].map(([lineNum, entry]) => ({ lineNum, ...entry })).sort((a, b) => a.lineNum - b.lineNum);
 
 	const content = lineEntries.map((e) => e.text).join("\n");
 	const lines = useHighlightedLines(content, detectLanguage(fileName));
@@ -274,14 +287,12 @@ function HighlightedMatchGroup({ matches, fileName }: { matches: LineMatch[]; fi
 					return null;
 				}
 				return (
-					<div key={i} className={`flex ${entry.isMatch ? "group hover:bg-accent/20 transition-colors" : "opacity-40"}`}>
+					<div key={i} className={`flex ${entry.highlights ? "group hover:bg-accent/20 transition-colors" : "opacity-40"}`}>
 						<span className="w-12 shrink-0 px-3 py-0.5 text-xs font-mono text-muted-foreground/50 text-right select-none border-r border-border/40 leading-5">
 							{entry.lineNum}
 						</span>
 						<span className="px-4 py-0.5 text-xs leading-5 whitespace-pre">
-							{entry.isMatch && entry.fragments
-								? highlightFragmentsOverTokens(tokens, entry.fragments)
-								: renderTokens(tokens)}
+							{entry.highlights ? highlightRangesOverTokens(tokens, entry.highlights) : renderTokens(tokens)}
 						</span>
 					</div>
 				);
@@ -292,25 +303,25 @@ function HighlightedMatchGroup({ matches, fileName }: { matches: LineMatch[]; fi
 
 /**
  * Overlays match-highlight marks on top of syntax-highlighted tokens.
- * Inserts <mark> elements at the byte offsets indicated by LineFragments.
+ * Inserts <mark> elements at the given character ranges.
  */
-function highlightFragmentsOverTokens(tokens: ThemedToken[], fragments: LineFragment[]): React.ReactNode {
-	if (!fragments || fragments.length === 0) {
+function highlightRangesOverTokens(tokens: ThemedToken[], highlights: HighlightRange[]): React.ReactNode {
+	if (highlights.length === 0) {
 		return renderTokens(tokens);
 	}
 
 	const fullText = tokens.map((token) => token.content).join("");
-	const sorted = [...fragments].sort((a, b) => a.LineOffset - b.LineOffset);
+	const sorted = [...highlights].sort((a, b) => a.start - b.start);
 
 	// Build intervals: [start, end, isHighlight]
 	const intervals: { start: number; end: number; highlight: boolean }[] = [];
 	let cursor = 0;
-	for (const frag of sorted) {
-		if (frag.LineOffset > cursor) {
-			intervals.push({ start: cursor, end: frag.LineOffset, highlight: false });
+	for (const { start, end } of sorted) {
+		if (start > cursor) {
+			intervals.push({ start: cursor, end: start, highlight: false });
 		}
-		intervals.push({ start: frag.LineOffset, end: frag.LineOffset + frag.MatchLength, highlight: true });
-		cursor = frag.LineOffset + frag.MatchLength;
+		intervals.push({ start, end, highlight: true });
+		cursor = end;
 	}
 	if (cursor < fullText.length) {
 		intervals.push({ start: cursor, end: fullText.length, highlight: false });
