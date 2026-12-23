@@ -6,11 +6,11 @@ import { useSearchParams, useRouter } from "next/navigation";
 import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 import { jsonFetcher } from "@/lib/fetchers";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { languageColor } from "@/lib/languages";
 import { TopBar } from "@/components/top-bar";
 import { UserAvatar } from "@/components/ui/user-avatar";
-import { gitarenaTheme, detectLanguage } from "@/components/code-block";
+import type { ThemedToken } from "shiki/core";
+import { detectLanguage, renderTokens, tokenStyle, useHighlightedLines } from "@/components/code-block";
 import { PriorityIndicator, type Priority } from "@/components/priority-indicator";
 import {
 	Search,
@@ -198,24 +198,22 @@ const MOCK_MRS = [
 
 // ── Syntax-highlighted match rendering ─────────────────────────────────────────
 
-type AstNode =
-	{ type: "text"; value: string } | { type: "element"; tagName: string; properties: { className?: string[] }; children: AstNode[] };
+interface HighlightRange {
+	start: number;
+	end: number;
+}
 
-type AstElement = Extract<AstNode, { type: "element" }>;
+function decodeUtf8(binary: string): string {
+	return new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
+}
 
-function renderNode(node: AstNode, stylesheet: Record<string, React.CSSProperties>, i: number): React.ReactNode {
-	if (node.type === "text") {
-		return node.value;
+function decodeLines(encoded: string): string[] {
+	if (!encoded) {
+		return [];
 	}
-	const style = (node.properties?.className ?? []).reduce<React.CSSProperties>(
-		(acc, cls) => ({ ...acc, ...(stylesheet[cls] ?? {}) }),
-		{}
-	);
-	return (
-		<span key={i} style={style}>
-			{node.children.map((child, j) => renderNode(child, stylesheet, j))}
-		</span>
-	);
+	return decodeUtf8(atob(encoded))
+		.replace(/\r?\n$/, "")
+		.split(/\r?\n/);
 }
 
 /**
@@ -233,11 +231,11 @@ function groupLineMatches(matches: LineMatch[]): LineMatch[][] {
 	for (let i = 1; i < sorted.length; i++) {
 		const prev = groups[groups.length - 1];
 		const lastMatch = prev[prev.length - 1];
-		const lastAfterCount = lastMatch.After ? atob(lastMatch.After).split("\n").filter(Boolean).length : 0;
+		const lastAfterCount = decodeLines(lastMatch.After).length;
 		const lastEnd = lastMatch.LineNumber + lastAfterCount;
 
 		const curr = sorted[i];
-		const currBeforeCount = curr.Before ? atob(curr.Before).split("\n").filter(Boolean).length : 0;
+		const currBeforeCount = decodeLines(curr.Before).length;
 		const currStart = curr.LineNumber - currBeforeCount;
 
 		if (currStart <= lastEnd + 1) {
@@ -251,177 +249,124 @@ function groupLineMatches(matches: LineMatch[]): LineMatch[][] {
 
 function HighlightedMatchGroup({ matches, fileName }: { matches: LineMatch[]; fileName: string }) {
 	// Build a deduplicated list of lines with metadata
-	const lineEntries: { lineNum: number; text: string; isMatch: boolean; fragments?: LineFragment[] }[] = [];
-	const seenLines = new Set<number>();
+	const linesByNumber = new Map<number, { text: string; highlights?: HighlightRange[] }>();
 
 	for (const match of matches) {
 		const line = atob(match.Line);
-		const beforeLines = match.Before ? atob(match.Before).split("\n").filter(Boolean) : [];
-		const afterLines = match.After ? atob(match.After).split("\n").filter(Boolean) : [];
+		const beforeLines = decodeLines(match.Before);
+		const contextLines = [
+			...beforeLines.map((text, k) => ({ lineNum: match.LineNumber - beforeLines.length + k, text })),
+			...decodeLines(match.After).map((text, k) => ({ lineNum: match.LineNumber + k + 1, text })),
+		];
 
-		for (let k = 0; k < beforeLines.length; k++) {
-			const num = match.LineNumber - (beforeLines.length - k);
-			if (!seenLines.has(num)) {
-				seenLines.add(num);
-				lineEntries.push({ lineNum: num, text: beforeLines[k], isMatch: false });
+		for (const { lineNum, text } of contextLines) {
+			if (!linesByNumber.has(lineNum)) {
+				linesByNumber.set(lineNum, { text });
 			}
 		}
 
-		if (!seenLines.has(match.LineNumber)) {
-			seenLines.add(match.LineNumber);
-			lineEntries.push({ lineNum: match.LineNumber, text: line, isMatch: true, fragments: match.LineFragments });
-		}
-
-		for (let k = 0; k < afterLines.length; k++) {
-			const num = match.LineNumber + k + 1;
-			if (!seenLines.has(num)) {
-				seenLines.add(num);
-				lineEntries.push({ lineNum: num, text: afterLines[k], isMatch: false });
-			}
-		}
+		linesByNumber.set(match.LineNumber, {
+			text: decodeUtf8(line).replace(/\r?\n$/, ""),
+			highlights: match.LineFragments.map(({ LineOffset, MatchLength }) => ({
+				start: decodeUtf8(line.slice(0, LineOffset)).length,
+				end: decodeUtf8(line.slice(0, LineOffset + MatchLength)).length,
+			})),
+		});
 	}
 
-	lineEntries.sort((a, b) => a.lineNum - b.lineNum);
+	const lineEntries = [...linesByNumber].map(([lineNum, entry]) => ({ lineNum, ...entry })).sort((a, b) => a.lineNum - b.lineNum);
 
 	const content = lineEntries.map((e) => e.text).join("\n");
-	const language = detectLanguage(fileName);
+	const lines = useHighlightedLines(content, detectLanguage(fileName));
 
 	return (
-		<SyntaxHighlighter
-			language={language}
-			style={gitarenaTheme}
-			PreTag="div"
-			renderer={({ rows, stylesheet }) => (
-				<>
-					{(rows as AstElement[]).map((row, i) => {
-						const entry = lineEntries[i];
-						if (!entry) {
-							return null;
-						}
-						return (
-							<div key={i} className={`flex ${entry.isMatch ? "group hover:bg-accent/20 transition-colors" : "opacity-40"}`}>
-								<span className="w-12 shrink-0 px-3 py-0.5 text-xs font-mono text-muted-foreground/50 text-right select-none border-r border-border/40 leading-5">
-									{entry.lineNum}
-								</span>
-								<span className="px-4 py-0.5 text-xs leading-5 whitespace-pre">
-									{entry.isMatch && entry.fragments
-										? highlightFragmentsOverNodes(row.children, entry.fragments, stylesheet)
-										: row.children.map((node, j) => renderNode(node, stylesheet, j))}
-								</span>
-							</div>
-						);
-					})}
-				</>
-			)}
-		>
-			{content}
-		</SyntaxHighlighter>
+		<div className="font-mono text-foreground">
+			{lines.map((tokens, i) => {
+				const entry = lineEntries[i];
+				if (!entry) {
+					return null;
+				}
+				return (
+					<div key={i} className={`flex ${entry.highlights ? "group hover:bg-accent/20 transition-colors" : "opacity-40"}`}>
+						<span className="w-12 shrink-0 px-3 py-0.5 text-xs font-mono text-muted-foreground/50 text-right select-none border-r border-border/40 leading-5">
+							{entry.lineNum}
+						</span>
+						<span className="px-4 py-0.5 text-xs leading-5 whitespace-pre">
+							{entry.highlights ? highlightRangesOverTokens(tokens, entry.highlights) : renderTokens(tokens)}
+						</span>
+					</div>
+				);
+			})}
+		</div>
 	);
 }
 
 /**
- * Overlays match-highlight marks on top of syntax-highlighted AST nodes.
- * Walks the token tree, inserting <mark> elements at the byte offsets indicated by LineFragments.
+ * Overlays match-highlight marks on top of syntax-highlighted tokens.
+ * Inserts <mark> elements at the given character ranges.
  */
-function highlightFragmentsOverNodes(
-	nodes: AstNode[],
-	fragments: LineFragment[],
-	stylesheet: Record<string, React.CSSProperties>
-): React.ReactNode {
-	if (!fragments || fragments.length === 0) {
-		return nodes.map((node, i) => renderNode(node, stylesheet, i));
+function highlightRangesOverTokens(tokens: ThemedToken[], highlights: HighlightRange[]): React.ReactNode {
+	if (highlights.length === 0) {
+		return renderTokens(tokens);
 	}
 
-	// Flatten to get the full text, then overlay marks at fragment positions
-	const fullText = flattenText(nodes);
-	const sorted = [...fragments].sort((a, b) => a.Offset - b.Offset);
+	const fullText = tokens.map((token) => token.content).join("");
+	const sorted = [...highlights].sort((a, b) => a.start - b.start);
 
 	// Build intervals: [start, end, isHighlight]
 	const intervals: { start: number; end: number; highlight: boolean }[] = [];
 	let cursor = 0;
-	for (const frag of sorted) {
-		if (frag.Offset > cursor) {
-			intervals.push({ start: cursor, end: frag.Offset, highlight: false });
+	for (const { start, end } of sorted) {
+		if (start > cursor) {
+			intervals.push({ start: cursor, end: start, highlight: false });
 		}
-		intervals.push({ start: frag.Offset, end: frag.Offset + frag.MatchLength, highlight: true });
-		cursor = frag.Offset + frag.MatchLength;
+		intervals.push({ start, end, highlight: true });
+		cursor = end;
 	}
 	if (cursor < fullText.length) {
 		intervals.push({ start: cursor, end: fullText.length, highlight: false });
 	}
 
-	// Now re-render the AST but wrap highlighted ranges in <mark>
-	return renderWithHighlights(nodes, intervals, stylesheet);
+	// Now re-render the tokens but wrap highlighted ranges in <mark>
+	return renderWithHighlights(tokens, intervals);
 }
 
-function flattenText(nodes: AstNode[]): string {
-	let text = "";
-	for (const node of nodes) {
-		if (node.type === "text") {
-			text += node.value;
-		} else {
-			text += flattenText(node.children);
-		}
-	}
-	return text;
-}
-
-function renderWithHighlights(
-	nodes: AstNode[],
-	intervals: { start: number; end: number; highlight: boolean }[],
-	stylesheet: Record<string, React.CSSProperties>
-): React.ReactNode {
+function renderWithHighlights(tokens: ThemedToken[], intervals: { start: number; end: number; highlight: boolean }[]): React.ReactNode {
 	const result: React.ReactNode[] = [];
 	let charOffset = 0;
 	let intervalIdx = 0;
 
-	function walk(node: AstNode, inheritedStyle: React.CSSProperties): void {
-		if (node.type === "text") {
-			let textOffset = 0;
-			while (textOffset < node.value.length && intervalIdx < intervals.length) {
-				const interval = intervals[intervalIdx];
-				const globalPos = charOffset + textOffset;
-				const remaining = node.value.length - textOffset;
-				const intervalRemaining = interval.end - globalPos;
-				const take = Math.min(remaining, intervalRemaining);
-				const slice = node.value.slice(textOffset, textOffset + take);
+	for (const token of tokens) {
+		const style = tokenStyle(token);
+		let textOffset = 0;
+		while (textOffset < token.content.length && intervalIdx < intervals.length) {
+			const interval = intervals[intervalIdx];
+			const globalPos = charOffset + textOffset;
+			const remaining = token.content.length - textOffset;
+			const intervalRemaining = interval.end - globalPos;
+			const take = Math.min(remaining, intervalRemaining);
+			const slice = token.content.slice(textOffset, textOffset + take);
 
-				if (interval.highlight) {
-					result.push(
-						<mark key={`h-${globalPos}`} className="bg-yellow-400/30 text-foreground rounded-sm" style={inheritedStyle}>
-							{slice}
-						</mark>
-					);
-				} else {
-					result.push(
-						<span key={`t-${globalPos}`} style={inheritedStyle}>
-							{slice}
-						</span>
-					);
-				}
-
-				textOffset += take;
-				if (charOffset + textOffset >= interval.end) {
-					intervalIdx++;
-				}
+			if (interval.highlight) {
+				result.push(
+					<mark key={`h-${globalPos}`} className="bg-yellow-400/30 text-foreground rounded-sm" style={style}>
+						{slice}
+					</mark>
+				);
+			} else {
+				result.push(
+					<span key={`t-${globalPos}`} style={style}>
+						{slice}
+					</span>
+				);
 			}
-			charOffset += node.value.length;
-		} else {
-			const style = {
-				...inheritedStyle,
-				...(node.properties?.className ?? []).reduce<React.CSSProperties>(
-					(acc, cls) => ({ ...acc, ...(stylesheet[cls] ?? {}) }),
-					{}
-				),
-			};
-			for (const child of node.children) {
-				walk(child, style);
+
+			textOffset += take;
+			if (charOffset + textOffset >= interval.end) {
+				intervalIdx++;
 			}
 		}
-	}
-
-	for (const node of nodes) {
-		walk(node, {});
+		charOffset += token.content.length;
 	}
 	return result;
 }

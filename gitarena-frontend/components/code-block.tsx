@@ -1,145 +1,91 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from "react";
-import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
-import * as prismLanguages from "react-syntax-highlighter/dist/esm/languages/prism/index.js";
+import React, { useState, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useShikiHighlighter } from "react-shiki";
+import { bundledLanguages } from "shiki/langs";
+import { createCssVariablesTheme, getTokenStyleObject, type ThemedToken } from "shiki/core";
 import * as linguistLanguages from "linguist-languages";
 import type { Language } from "linguist-languages";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSyntaxTheme, type SyntaxTheme } from "@/hooks/use-syntax-theme";
 
-// Register all bundled Prism languages. Some grammars depend on others and may fail if registered
-// out of order; those are silently skipped (they're uncommon and will fall back to plain text).
-for (const [name, syntax] of Object.entries(prismLanguages)) {
-	try {
-		SyntaxHighlighter.registerLanguage(name, syntax as Parameters<typeof SyntaxHighlighter.registerLanguage>[1]);
-	} catch {
-		// dependency not yet registered — skip
-	}
-}
+const shikiTheme = createCssVariablesTheme();
 
-// Register Svelte grammar (markup-based with Svelte-specific block/expression patterns)
-function svelte(Prism: {
-	languages: {
-		svelte?: unknown;
-		extend: (base: string, def: object) => object;
-	};
-}) {
-	if (Prism.languages.svelte) {
-		return;
-	}
-	const blocks = "(if|else if|await|then|catch|each|html|debug)";
-	Prism.languages.svelte = Prism.languages.extend("markup", {
-		each: {
-			pattern: new RegExp("{[#/]each(?:(?:\\{(?:(?:\\{(?:[^{}])*\\})|(?:[^{}]))*\\})|(?:[^{}]))*}"),
-			inside: {
-				keyword: /[#/]each|as/,
-				punctuation: /{|}/,
-			},
-		},
-		block: {
-			pattern: new RegExp("{[#:/@]" + blocks + "(?:(?:\\{(?:(?:\\{(?:[^{}])*\\})|(?:[^{}]))*\\})|(?:[^{}]))*}"),
-			inside: {
-				punctuation: /^{|}$/,
-				keyword: [new RegExp("[#:/@]" + blocks + "( )*"), /as/, /then/],
-			},
-		},
-		tag: {
-			pattern:
-				/<\/?(?!\d)[^\s>\/=$<%]+(?:\s(?:\s*[^\s>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+(?=[\s>])|{[\s\S]+?}(?=[\s/>]))|(?=[\s/>])))+)?\s*\/?>/i,
-			greedy: true,
-			inside: {
-				tag: { pattern: /^<\/?[^\s>\/]+/i, inside: { punctuation: /^<\/?/, namespace: /^[^\s>\/:]+:/ } },
-				"attr-value": {
-					pattern: /=\s*(?:"[^"]*"|'[^']*'|[^\s'">=]+)/i,
-					inside: { punctuation: [/^=/, { pattern: /^(\s*)["']|["']$/, lookbehind: true }] },
-				},
-				punctuation: /\/?>/,
-				"attr-name": { pattern: /[^\s>\/]+/, inside: { namespace: /^[^\s>\/:]+:/ } },
-			},
-		},
-		"language-javascript": {
-			pattern: /\{(?:(?:\{(?:(?:\{(?:[^{}])*\})|(?:[^{}]))*\})|(?:[^{}]))*\}/,
-			lookbehind: true,
-		},
+export function useHighlightedLines(code: string, language: string, theme?: SyntaxTheme): ThemedToken[][] {
+	const [storedTheme] = useSyntaxTheme();
+	const selectedTheme = theme ?? storedTheme;
+	const highlighted = useShikiHighlighter(code, language, selectedTheme === "gitarena" ? shikiTheme : selectedTheme, {
+		outputFormat: "tokens",
+		engine: "oniguruma",
 	});
+	return useMemo(() => {
+		const lines = code.split(/\r?\n/);
+		const tokens = highlighted?.tokens;
+		// react-shiki keeps returning the previous result until the new code is highlighted
+		const isCurrent =
+			tokens?.length === lines.length && tokens.every((line, i) => line.map((token) => token.content).join("") === lines[i]);
+		return isCurrent ? tokens : lines.map((content) => [{ content, offset: 0 }]);
+	}, [code, highlighted]);
 }
-svelte.displayName = "svelte";
-svelte.aliases = [] as string[];
-SyntaxHighlighter.registerLanguage("svelte", svelte as Parameters<typeof SyntaxHighlighter.registerLanguage>[1]);
 
-export const gitarenaTheme: Record<string, React.CSSProperties> = {
-	'code[class*="language-"]': { color: "var(--foreground)", background: "none" },
-	'pre[class*="language-"]': { color: "var(--foreground)", background: "none", margin: 0 },
-	comment: { color: "var(--muted-foreground)", fontStyle: "italic" },
-	prolog: { color: "var(--muted-foreground)" },
-	doctype: { color: "var(--muted-foreground)" },
-	cdata: { color: "var(--muted-foreground)" },
-	punctuation: { color: "var(--muted-foreground)" },
-	namespace: { opacity: 0.7 },
-	keyword: { color: "#60a5fa" },
-	"control-flow": { color: "#60a5fa" },
-	operator: { color: "#60a5fa" },
-	builtin: { color: "#60a5fa" },
-	tag: { color: "#60a5fa" },
-	property: { color: "#60a5fa" },
-	selector: { color: "#60a5fa" },
-	string: { color: "#fbbf24" },
-	char: { color: "#fbbf24" },
-	url: { color: "#fbbf24" },
-	regex: { color: "#fbbf24" },
-	"attr-value": { color: "#fbbf24" },
-	"attr-name": { color: "#fbbf24" },
-	number: { color: "#c084fc" },
-	boolean: { color: "#c084fc" },
-	constant: { color: "#c084fc" },
-	function: { color: "#c084fc" },
-	"class-name": { color: "#c084fc" },
-	inserted: { color: "#86efac" },
-	deleted: { color: "#f87171" },
-	important: { color: "#f87171", fontWeight: "bold" },
-	bold: { fontWeight: "bold" },
-	italic: { fontStyle: "italic" },
-};
+export function tokenStyle(token: ThemedToken): React.CSSProperties {
+	const {
+		color,
+		"background-color": backgroundColor,
+		"font-style": fontStyle,
+		"font-weight": fontWeight,
+		"text-decoration": textDecoration,
+	} = getTokenStyleObject(token);
+	return { color, backgroundColor, fontStyle, fontWeight, textDecoration };
+}
 
-type AstNode =
-	{ type: "text"; value: string } | { type: "element"; tagName: string; properties: { className?: string[] }; children: AstNode[] };
-
-type AstElement = Extract<AstNode, { type: "element" }>;
-
-function renderNode(node: AstNode, stylesheet: Record<string, React.CSSProperties>, i: number): React.ReactNode {
-	if (node.type === "text") {
-		return node.value;
-	}
-	const style = (node.properties?.className ?? []).reduce<React.CSSProperties>(
-		(acc, cls) => ({ ...acc, ...(stylesheet[cls] ?? {}) }),
-		{}
-	);
-	return (
-		<span key={i} style={style}>
-			{node.children.map((child, j) => renderNode(child, stylesheet, j))}
+export function renderTokens(line: ThemedToken[]): React.ReactNode {
+	return line.map((token, i) => (
+		<span key={i} style={tokenStyle(token)}>
+			{token.content}
 		</span>
+	));
+}
+
+export function CodeSnippet({
+	code,
+	language,
+	theme,
+	style,
+}: {
+	code: string;
+	language: string;
+	theme?: SyntaxTheme;
+	style?: React.CSSProperties;
+}) {
+	const lines = useHighlightedLines(code, language, theme);
+	return (
+		<pre style={style} className="text-foreground">
+			<code>
+				{lines.map((line, i) => (
+					<React.Fragment key={i}>
+						{i > 0 && "\n"}
+						{renderTokens(line)}
+					</React.Fragment>
+				))}
+			</code>
+		</pre>
 	);
 }
 
-const PRISM_NAME_OVERRIDES: Record<string, string> = {
-	"c++": "cpp",
-	"c#": "csharp",
-	shell: "bash",
-	html: "markup",
-	ecmarkup: "markup",
-	sqlpl: "sql",
-	tsql: "sql",
-	plpgsql: "sql",
-	// filename-detected languages whose linguist names differ from Prism's
-	"vim script": "vim",
-	batchfile: "batch",
-	starlark: "python",
-	snakemake: "python",
-	"alpine abuild": "bash",
-	"ant build system": "xml",
+const SHIKI_NAME_OVERRIDES: Record<string, string> = {
+	"objective-c++": "objective-cpp",
+	"java properties": "properties",
 	soong: "json",
 	xmake: "lua",
 };
+
+function shikiLanguage(lang: Language): string {
+	const name = lang.name.toLowerCase();
+	const scopeLanguage = lang.tmScope.split(".")[1];
+	const candidates = [SHIKI_NAME_OVERRIDES[name], name, name.replaceAll(" ", "-"), ...(lang.aliases ?? []), scopeLanguage];
+	return candidates.find((candidate) => candidate !== undefined && candidate in bundledLanguages) ?? name;
+}
 
 const TYPE_ORDER: Record<string, number> = { programming: 0, markup: 1, data: 2, prose: 3 };
 
@@ -177,8 +123,7 @@ function buildExtMap(): Map<string, string> {
 			return (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9);
 		});
 
-		const name = candidates[0].name.toLowerCase();
-		map.set(ext, PRISM_NAME_OVERRIDES[name] ?? name);
+		map.set(ext, shikiLanguage(candidates[0]));
 	}
 
 	return map;
@@ -217,8 +162,7 @@ function buildFilenameMap(): Map<string, string> {
 			return (TYPE_ORDER[a.type] ?? 9) - (TYPE_ORDER[b.type] ?? 9);
 		});
 
-		const name = candidates[0].name.toLowerCase();
-		map.set(fn, PRISM_NAME_OVERRIDES[name] ?? name);
+		map.set(fn, shikiLanguage(candidates[0]));
 	}
 
 	return map;
@@ -257,6 +201,7 @@ export function CodeBlockContent({ content, filename, wrapLines = false }: { con
 	const basename = filename.split("/").pop() ?? filename;
 	const ext = basename.split(".").pop()?.toLowerCase() ?? "";
 	const language = FILENAME_TO_LANGUAGE.get(basename) ?? EXT_TO_LANGUAGE.get(ext) ?? ext;
+	const lines = useHighlightedLines(content, language);
 
 	const hash = useSyncExternalStore(
 		subscribeHash,
@@ -290,39 +235,30 @@ export function CodeBlockContent({ content, filename, wrapLines = false }: { con
 	}
 
 	return (
-		<SyntaxHighlighter
-			language={language}
-			style={gitarenaTheme}
-			PreTag="div"
-			renderer={({ rows, stylesheet }) => (
-				<div className={`font-mono text-sm leading-relaxed pr-6 ${wrapLines ? "" : "min-w-max"}`}>
-					{(rows as AstElement[]).map((row, i) => {
-						const lineNum = i + 1;
-						const isHighlighted = highlightRange !== null && lineNum >= highlightRange.start && lineNum <= highlightRange.end;
-						return (
-							<div
-								key={i}
-								id={`L${lineNum}`}
-								className={`flex group py-0.5 ${isHighlighted ? "bg-yellow-500/10 hover:bg-yellow-500/15" : "hover:bg-accent/30"}`}
-							>
-								<button
-									type="button"
-									onClick={(e) => handleLineClick(e, lineNum)}
-									className={`w-14 shrink-0 text-right pr-4 select-none sticky left-0 cursor-pointer hover:text-primary ${isHighlighted ? "bg-yellow-500/20 text-yellow-600/60 group-hover:text-yellow-600/80" : "bg-background text-muted-foreground/40 group-hover:text-muted-foreground/60"}`}
-								>
-									{lineNum}
-								</button>
-								<span className={`pl-2 ${wrapLines ? "whitespace-pre-wrap break-all" : "whitespace-pre"}`}>
-									{row.children.map((node, j) => renderNode(node, stylesheet, j))}
-								</span>
-							</div>
-						);
-					})}
-				</div>
-			)}
-		>
-			{content}
-		</SyntaxHighlighter>
+		<div className={`font-mono text-sm leading-relaxed pr-6 text-foreground ${wrapLines ? "" : "min-w-max"}`}>
+			{lines.map((line, i) => {
+				const lineNum = i + 1;
+				const isHighlighted = highlightRange !== null && lineNum >= highlightRange.start && lineNum <= highlightRange.end;
+				return (
+					<div
+						key={i}
+						id={`L${lineNum}`}
+						className={`flex group py-0.5 ${isHighlighted ? "bg-yellow-500/10 hover:bg-yellow-500/15" : "hover:bg-accent/30"}`}
+					>
+						<button
+							type="button"
+							onClick={(e) => handleLineClick(e, lineNum)}
+							className={`w-14 shrink-0 text-right pr-4 select-none sticky left-0 cursor-pointer hover:text-primary ${isHighlighted ? "bg-yellow-500/20 text-yellow-600/60 group-hover:text-yellow-600/80" : "bg-background text-muted-foreground/40 group-hover:text-muted-foreground/60"}`}
+						>
+							{lineNum}
+						</button>
+						<span className={`pl-2 ${wrapLines ? "whitespace-pre-wrap break-all" : "whitespace-pre"}`}>
+							{renderTokens(line)}
+						</span>
+					</div>
+				);
+			})}
+		</div>
 	);
 }
 

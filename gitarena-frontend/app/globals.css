@@ -42,6 +42,18 @@
 	--sidebar-accent-foreground: oklch(0.95 0 0);
 	--sidebar-border: oklch(0.2 0 0);
 	--sidebar-ring: oklch(0.4 0 0);
+	--shiki-foreground: var(--foreground);
+	--shiki-background: transparent;
+	--shiki-token-comment: var(--muted-foreground);
+	--shiki-token-punctuation: var(--muted-foreground);
+	--shiki-token-keyword: #60a5fa;
+	--shiki-token-string: #fbbf24;
+	--shiki-token-string-expression: #fbbf24;
+	--shiki-token-link: #fbbf24;
+	--shiki-token-constant: #c084fc;
+	--shiki-token-function: #c084fc;
+	--shiki-token-inserted: #86efac;
+	--shiki-token-deleted: #f87171;
 }
 
 .dark {
