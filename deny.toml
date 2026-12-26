@@ -1,8 +1,7 @@
 [advisories]
 ignore = [
     { id = "RUSTSEC-2026-0258", reason = "waiting for actix/actix-web#4321" },
-    { id = "RUSTSEC-2023-0071", reason = "waiting on rsa v0.10.0 release: RustCrypto/RSA#711#issuecomment-6668984110" },
-    { id = "RUSTSEC-2026-0374", reason = "waiting for askama-rs/askama#771, compile time only" },
+    { id = "RUSTSEC-2026-0374", reason = "waiting for release >=0.16.2, compile time only" },
     { id = "RUSTSEC-2020-0163", reason = "waiting for XAMPPRocky/tokei#1347" },
     { id = "RUSTSEC-2025-0074", reason = "build time only, tokei needs to upgrade to tera 2" },
     { id = "RUSTSEC-2025-0075", reason = "build time only, tokei needs to upgrade to tera 2" },
@@ -11,7 +10,7 @@ ignore = [
     { id = "RUSTSEC-2025-0098", reason = "build time only, tokei needs to upgrade to tera 2" },
     { id = "RUSTSEC-2025-0104", reason = "build time only, tokei needs to upgrade to tera 2" },
     { id = "RUSTSEC-2024-0449", reason = "build time only, linguist needs to replace serde_yaml_ng" },
-    { id = "RUSTSEC-2026-0319", reason = "waiting for cobalt-org/liquid-rust#636" },
+    { id = "RUSTSEC-2026-0319", reason = "waiting for cobalt-org/liquid-rust#636 or cobalt-org/liquid-rust#647" },
 ]
 
 [licenses]
