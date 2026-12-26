@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorDisplay } from "@/components/error-display";
 import { FieldSeparator } from "@/components/ui/field";
 import { GitHubIcon } from "@/components/github-icon";
+import { LastUsedBadge } from "@/components/last-used-badge";
 
 function GitLabIcon({ className }: { className?: string }) {
 	return (
@@ -36,7 +37,12 @@ const KNOWN_PROVIDERS: Record<string, KnownProvider> = {
 	bitbucket: { label: "Bitbucket", icon: BitbucketIcon },
 };
 
-export function SsoProviders() {
+interface SsoProvidersProps {
+	lastUsed?: string;
+	onSelect?: (name: string) => void;
+}
+
+export function SsoProviders({ lastUsed, onSelect }: SsoProvidersProps) {
 	const { data, isLoading, error } = useSWR<string[]>("/api/sso");
 
 	if (!isLoading && !error && !data?.length) {
@@ -64,10 +70,11 @@ export function SsoProviders() {
 						const label = known?.label ?? name.charAt(0).toUpperCase() + name.slice(1);
 
 						return (
-							<Button key={name} variant="outline" className="w-full h-11 gap-2 odd:last:col-span-2" asChild>
-								<a href={`/api/sso/${encodeURIComponent(name)}`}>
+							<Button key={name} variant="outline" className="relative w-full h-11 gap-2 odd:last:col-span-2" asChild>
+								<a href={`/api/sso/${encodeURIComponent(name)}`} onClick={() => onSelect?.(name)}>
 									<Icon className="h-4 w-4" />
 									{label}
+									{name === lastUsed && <LastUsedBadge />}
 								</a>
 							</Button>
 						);

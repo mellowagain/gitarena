@@ -5,9 +5,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Lock, Eye, EyeOff, Fingerprint, ArrowRight, Compass, GitMerge, KeyRound } from "lucide-react";
+import { LastUsedBadge } from "@/components/last-used-badge";
 import { SsoProviders } from "@/components/sso-providers";
 import { useAuth } from "@/hooks/use-auth";
 import type { AuthUser } from "@/hooks/use-auth";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import useSWRMutation from "swr/mutation";
 import { browserSupportsWebAuthnAutofill, startAuthentication, WebAuthnAbortService, WebAuthnError } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialRequestOptionsJSON } from "@simplewebauthn/browser";
@@ -28,6 +30,8 @@ interface PasskeyLoginFinishRequest {
 	credential: object;
 }
 
+type LoginMethod = "password" | "passkey" | `sso:${string}`;
+
 export default function LoginPage() {
 	return (
 		<Suspense>
@@ -41,6 +45,7 @@ function LoginContent() {
 	const searchParams = useSearchParams();
 	const { isAuthenticated, isLoading: authLoading, isLoggingIn, loginError, login, mutate: mutateAuth } = useAuth();
 
+	const [lastLoginMethod, setLastLoginMethod] = useLocalStorage<LoginMethod | null>("gitarena:last-login-method", null);
 	const [showPassword, setShowPassword] = useState(false);
 	const [passkeyRound, setPasskeyRound] = useState(0);
 	const [form, setForm] = useState({ identifier: "", password: "" });
@@ -79,6 +84,7 @@ function LoginContent() {
 				const credential = await startAuthentication({ optionsJSON: startResponse.options.publicKey, useBrowserAutofill });
 				const user = await triggerPasskeyFinish({ challenge_id: startResponse.challenge_id, credential });
 				if (user) {
+					setLastLoginMethod("passkey");
 					router.push(redirect);
 				}
 			} catch (err) {
@@ -93,7 +99,7 @@ function LoginContent() {
 				}
 			}
 		},
-		[triggerPasskeyStart, triggerPasskeyFinish, router, redirect]
+		[triggerPasskeyStart, triggerPasskeyFinish, setLastLoginMethod, router, redirect]
 	);
 
 	useEffect(() => {
@@ -122,6 +128,7 @@ function LoginContent() {
 		e.preventDefault();
 		const user = await login(form.identifier, form.password).catch(() => null);
 		if (user) {
+			setLastLoginMethod("password");
 			router.push(redirect);
 		}
 	}
@@ -268,23 +275,28 @@ function LoginContent() {
 								</InputGroup>
 							</div>
 
-							<Button type="submit" className="w-full h-11 gap-2" disabled={isLoggingIn}>
+							<Button type="submit" className="relative w-full h-11 gap-2" disabled={isLoggingIn}>
 								{isLoggingIn ? "Signing in..." : "Sign in"}
 								{!isLoggingIn && <ArrowRight className="h-4 w-4" />}
+								{lastLoginMethod === "password" && <LastUsedBadge />}
 							</Button>
 
 							<Button
 								type="button"
 								variant="outline"
-								className="w-full h-11 gap-2"
+								className="relative w-full h-11 gap-2"
 								onClick={() => loginWithPasskey(false)}
 								disabled={isPasskeyFinishing}
 							>
 								<Fingerprint className="h-4 w-4" />
 								{isPasskeyFinishing ? "Authenticating..." : "Sign in with a passkey"}
+								{lastLoginMethod === "passkey" && <LastUsedBadge />}
 							</Button>
 						</form>
-						<SsoProviders />
+						<SsoProviders
+							lastUsed={lastLoginMethod?.startsWith("sso:") ? lastLoginMethod.slice(4) : undefined}
+							onSelect={(name) => setLastLoginMethod(`sso:${name}`)}
+						/>
 
 						<p className="text-center text-sm text-muted-foreground lg:hidden">
 							New to GitArena?{" "}
