@@ -9,6 +9,8 @@ GitArena supports multiple authentication methods: password login, passkeys (Web
   <img src="/readme_screenshots/login.png" alt="GitArena login page" />
 </Frame>
 
+The login page marks the method you last signed in with (password, passkey, or a specific SSO provider) with a **Last used** badge. The browser stores this choice in local storage under the `gitarena:last-login-method` key, so the badge applies only to that browser.
+
 ## Cookie sessions
 
 After a successful login, GitArena creates a session and sets an encrypted cookie named `gitarena-session`. It holds `{user_id}${session_hash}`, which maps to a row in the `sessions` table.
